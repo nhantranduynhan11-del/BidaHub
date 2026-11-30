@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block tieu_de %}Kiểm tra bàn trống{% endblock %}
+
+{% block noi_dung %}
+<h1 class="h3 mb-2">Kiểm tra bàn trống theo khung giờ</h1>
+<p class="text-muted mb-3">
+  Chọn loại bàn và khoảng thời gian dự kiến để hệ thống đếm số bàn khả dụng bằng hàm <code>fn_DemBanTrong</code>.
+</p>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body">
+    <form method="get" action="{{ url_for('ban_trong.kiem_tra') }}" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label for="ma_loai_ban" class="form-label fw-semibold">Loại bàn</label>
+        <select id="ma_loai_ban" name="ma_loai_ban" class="form-select" required>
+          <option value="">-- Chọn loại bàn --</option>
+          {% for lb in ds_loai_ban %}
+          <option value="{{ lb.MaLoaiBan }}" {{ 'selected' if (lb.MaLoaiBan|string) == ma_loai_ban }}>
+            {{ lb.TenLoai }}{% if lb.TongSoBan is defined %} ({{ lb.TongSoBan }} bàn){% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label for="gio_bat_dau" class="form-label fw-semibold">Giờ bắt đầu</label>
+        <input id="gio_bat_dau" name="gio_bat_dau" type="datetime-local" class="form-control"
+               value="{{ gio_bat_dau }}" required>
+      </div>
+      <div class="col-md-3">
+        <label for="gio_ket_thuc" class="form-label fw-semibold">Giờ kết thúc</label>
+        <input id="gio_ket_thuc" name="gio_ket_thuc" type="datetime-local" class="form-control"
+               value="{{ gio_ket_thuc }}" required>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-success">Kiểm tra</button>
+      </div>
+    </form>
+
+    <div class="mt-3 pt-2 border-top d-flex flex-wrap align-items-center gap-2">
+      <span class="text-muted small me-1">Kịch bản dữ liệu mẫu nhanh:</span>
+      {% for gy in GOI_Y_DEMO %}
+      <a class="btn btn-sm btn-outline-secondary"
+         href="{{ url_for('ban_trong.kiem_tra', ma_loai_ban=gy.ma_loai_ban, gio_bat_dau=gy.gio_bat_dau, gio_ket_thuc=gy.gio_ket_thuc) }}">
+        {{ gy.nhan }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if so_ban_trong is not none %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small mb-1">Số bàn còn trống</div>
+        <div class="display-5 fw-bold {{ 'text-success' if so_ban_trong > 0 else 'text-danger' }} mb-1">
+          {{ so_ban_trong }} <span class="fs-5 fw-normal">bàn</span>
+        </div>
+        <div class="small {{ 'text-success' if so_ban_trong > 0 else 'text-danger' }}">
+          {{ 'Có thể nhận đặt bàn / mở phiên' if so_ban_trong > 0 else 'Không còn bàn khả dụng trong khung giờ này' }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-center">
+        <div class="mb-2">
+          <span class="text-muted small">Loại bàn đã chọn:</span>
+          <strong class="ms-1">{{ ten_loai_chon or ('Mã loại #' ~ ma_loai_ban) }}</strong>
+        </div>
+        <div class="mb-2">
+          <span class="text-muted small">Khoảng giờ dự kiến:</span>
+          <strong class="ms-1">{{ bat_dau_hien_thi }} &rarr; {{ ket_thuc_hien_thi }}</strong>
+        </div>
+        <div class="text-muted small">
+          Đã trừ các bàn đang bảo trì, ngưng sử dụng, bàn có phiên chơi trùng giờ và bàn đã được phiếu <em>Đã xác nhận</em> giữ trước.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if ds_chi_tiet %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Chi tiết từng bàn thuộc loại {{ ten_loai_chon }}</h2>
+    <div class="table-responsive">
+      <table class="table table-hover table-sm align-middle bg-white mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Mã bàn</th>
+            <th>Tên bàn</th>
+            <th>Khu vực</th>
+            <th class="text-center">Sức chứa</th>
+            <th>Trạng thái hiện tại</th>
+            <th>Tình trạng trong khung giờ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in ds_chi_tiet %}
+          <tr>
+            <td>{{ b.MaBan }}</td>
+            <td class="fw-semibold">{{ b.TenBan }}</td>
+            <td>{{ b.TenKhuVuc }}</td>
+            <td class="text-center">{{ b.SucChuaDeXuat }} người</td>
+            <td>{{ b.TrangThaiHienTai }}</td>
+            <td>
+              <span class="badge {{ 'text-bg-success' if b.KhaDungTrongKhung == 1 else 'text-bg-secondary' }}">
+                {{ b.LyDoBan }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% elif not da_tim %}
+<p class="text-muted small">Chọn loại bàn, giờ bắt đầu, giờ kết thúc rồi nhấn <strong>Kiểm tra</strong> để xem số bàn trống.</p>
+{% endif %}
+{% endblock %}
