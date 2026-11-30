@@ -1,0 +1,51 @@
+% ============================================================================
+% Mục 2.2 · Trigger 1 (2.2.1) · Người viết: Trần Duy Nhân
+% Chỉ sửa các file trong thư mục nhan/. Ảnh lưu vào nhan/hinh/ đúng tên ghi trong \anh{...}.
+% Viết xong chỗ nào thì xóa lệnh \canviet{...} ở chỗ đó.
+% ============================================================================
+% Các ca thử lấy từ sql/99_demo.sql (cuối mỗi ca có ROLLBACK nên chạy lại bao nhiêu lần cũng được).
+% #Loi, #KiemTra là hai thủ tục tạm in ĐẠT / KHÔNG ĐẠT, định nghĩa ở đầu 99_demo.sql (code/demo_tro_giup.sql).
+
+\muc{a. Trigger 1 (nhóm trigger RB1)}
+
+\nhan{Ràng buộc nghiệp vụ cần kiểm tra:}
+\canviet{Phát biểu RB1 (theo BTL1): vai trò Quản lý chỉ cấp cho nhân viên có chức vụ Quản lý, vai trò Hội viên chỉ cấp
+cho hội viên, các vai trò khác chỉ cấp cho nhân viên; một tài khoản không thuộc đồng thời nhân viên và hội viên.
+Giải thích vì sao không kiểm được bằng CHECK trong CREATE TABLE.}
+
+\nhan{Mô tả trigger:}
+\canviet{Các trigger này dùng để làm gì, trong trường hợp (usecase) nào, được kích hoạt (fire) khi nào,
+gồm những thao tác chính nào (đọc bảng inserted, deleted; THROW khi vi phạm).}
+
+\nhan{Các thao tác DML có thể dẫn đến vi phạm ràng buộc:}
+\begin{longtable}{|p{2.3cm}|p{3cm}|p{4.9cm}|p{3.6cm}|}
+\hline
+\textbf{Bảng} & \textbf{Thao tác DML} & \textbf{Có thể vi phạm vì} & \textbf{Trigger, mã lỗi} \\ \hline
+\endhead
+\ma{DUOC_CAP} & INSERT; UPDATE \ma{MaTK}, \ma{MaVaiTro} & Cấp vai trò không đúng loại chủ tài khoản & \ma{trg_DUOC_CAP_RB1_KiemTraVaiTro}: 50101--50103 \\ \hline
+\ma{DUOC_CAP} & DELETE & Không vi phạm: gỡ vai trò không tạo ra cặp sai loại & Không cần trigger \\ \hline
+\ma{NHAN_VIEN} & INSERT; UPDATE \ma{MaTK}, \ma{ChucVu}; DELETE & Gán tài khoản của hội viên; hạ chức vụ khi còn vai trò Quản lý; tài khoản bị bỏ lại còn vai trò & \ma{trg_NHAN_VIEN_RB1_TaiKhoan}: 50104, 50105, 50112 \\ \hline
+\ma{HOI_VIEN} & INSERT; UPDATE \ma{MaTK}; DELETE & Gán tài khoản của nhân viên; tài khoản bị bỏ lại còn vai trò Hội viên & \ma{trg_HOI_VIEN_RB1_TaiKhoan}: 50106, 50112 \\ \hline
+\ma{VAI_TRO} & UPDATE \ma{TenVaiTro} & Đổi tên vai trò làm đổi quyền của mọi tài khoản được cấp & \ma{trg_VAI_TRO_RB1_KhongDoiTen}: 50113 \\ \hline
+\end{longtable}
+\canviet{Giải thích bảng trên bằng lời, nhất là vì sao DELETE trên DUOC\_CAP không cần kiểm tra.}
+
+\nhan{Câu lệnh tạo (các) trigger:}
+\code{trigger1}
+
+\nhan{Kết quả các màn hình hiển thị từ DBMS tạo trigger:}
+\anh{nhan/hinh/2_2a_tao.png}{Tạo các trigger RB1 trong SSMS}
+
+\nhan{Nhóm câu lệnh kiểm tra trigger (đủ INSERT, UPDATE, DELETE):}
+\code{demo_2_2a}
+\code{demo_2_2b}
+\code{demo_2_2c}
+\code{demo_2_2d}
+\code{demo_2_2e}
+\code{demo_2_2f}
+
+\nhan{Kết quả các màn hình hiển thị từ DBMS minh họa kiểm tra trigger:}
+% Mẫu yêu cầu ảnh dữ liệu các bảng liên quan TRƯỚC và SAU khi chạy lệnh DML.
+\anh{nhan/hinh/2_2a_truoc.png}{Dữ liệu \ma{DUOC_CAP}, \ma{NHAN_VIEN}, \ma{HOI_VIEN} trước khi chạy}
+\anh{nhan/hinh/2_2a_ket_qua.png}{Kết quả các ca 2.2a--2.2f (tab Messages)}
+\anh{nhan/hinh/2_2a_sau.png}{Dữ liệu các bảng sau khi chạy}

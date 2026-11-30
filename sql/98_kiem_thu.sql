@@ -1,6 +1,6 @@
 -- ============================================================================
 -- sql/98_kiem_thu.sql: toàn bộ ca kiểm thử của nhóm (khoảng 160 ca), để tự kiểm tra trước buổi báo cáo.
--- Kịch bản trình bày trên lớp (28 ca theo mục 2.1-2.4) nằm ở 99_demo.sql.
+-- Kịch bản trình bày trên lớp (29 ca theo mục 2.1-2.4) nằm ở 99_demo.sql.
 --
 -- Cách dùng: dựng CSDL bằng chay_tat_ca.sql rồi chạy cả file. Mỗi ca thay đổi dữ liệu nằm trong một giao tác
 -- rồi ROLLBACK, nên chạy bao nhiêu lần dữ liệu mẫu cũng không đổi. Khi cần, bôi đen một phần rồi F5.

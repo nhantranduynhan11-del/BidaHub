@@ -1,0 +1,36 @@
+% ============================================================================
+% Mục 2.3 · Thủ tục 2 · Người viết: Phạm Phúc Khang
+% Chỉ sửa các file trong thư mục khang/. Ảnh lưu vào khang/hinh/ đúng tên ghi trong \anh{...}.
+% Viết xong chỗ nào thì xóa lệnh \canviet{...} ở chỗ đó.
+% ============================================================================
+% Các ca thử lấy từ sql/99_demo.sql (cuối mỗi ca có ROLLBACK nên chạy lại bao nhiêu lần cũng được).
+% #Loi, #KiemTra là hai thủ tục tạm in ĐẠT / KHÔNG ĐẠT, định nghĩa ở đầu 99_demo.sql (code/demo_tro_giup.sql).
+
+\muc{b. Thủ tục 2: sp\_ThongKeDoanhThu}
+
+\nhan{Mô tả thủ tục:}
+\canviet{Thủ tục này dùng để làm gì, dùng trong trường hợp (usecase) nào, gồm những thao tác chính nào,
+kiểm tra những điều kiện nào. Chỉ rõ: liên kết 3 bảng nào, hàm tổng hợp nào, WHERE, GROUP BY, HAVING (tham số nào vào HAVING), ORDER BY.}
+
+\nhan{Input:}
+\canviet{Các tham số nhập: tên, kiểu, ý nghĩa, giá trị mặc định.}
+
+\nhan{Output:}
+\canviet{Kết quả trả về: bảng kết quả (các cột) hoặc giá trị trả về; các mã lỗi hoặc mã âm.}
+
+\nhan{Câu lệnh tạo thủ tục:}
+\code{sp_ThongKeDoanhThu}
+
+\nhan{Kết quả các màn hình hiển thị từ DBMS minh họa cho việc tạo thủ tục:}
+\anh{khang/hinh/2_3b_tao.png}{Tạo \ma{sp_ThongKeDoanhThu} trong SSMS}
+
+\nhan{Các câu lệnh thực thi thủ tục trường hợp báo lỗi:}
+\code{demo_2_3e}
+\code{demo_2_3f}
+\nhan{Kết quả các màn hình hiển thị từ DBMS minh họa cho việc kiểm tra thủ tục:}
+\anh{khang/hinh/2_3b_loi.png}{Kết quả chạy \ma{sp_ThongKeDoanhThu} trường hợp báo lỗi}
+
+\nhan{Các câu lệnh thực thi thủ tục trường hợp đúng:}
+\code{demo_2_3d}
+\nhan{Kết quả các màn hình hiển thị từ DBMS minh họa cho việc thực hiện kiểm tra thủ tục:}
+\anh{khang/hinh/2_3b_dung.png}{Kết quả chạy \ma{sp_ThongKeDoanhThu} trường hợp đúng}

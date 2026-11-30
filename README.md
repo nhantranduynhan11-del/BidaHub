@@ -33,7 +33,7 @@ BidaHub/
 │   ├── 04_thu_tuc.sql      # thủ tục mục 2.1, 2.3 và thủ tục phụ trợ ứng dụng
 │   ├── 05_ham.sql          # hàm mục 2.4 và hàm thêm
 │   ├── 98_kiem_thu.sql     # toàn bộ ca kiểm thử của nhóm (khoảng 160 ca)
-│   └── 99_demo.sql         # kịch bản trình bày buổi báo cáo (28 ca theo mục 2.1–2.4)
+│   └── 99_demo.sql         # kịch bản trình bày buổi báo cáo (29 ca theo mục 2.1–2.4)
 ├── app/
 │   ├── app.py  db.py  ma_loi.py   # khung ứng dụng, kết nối CSDL, đổi mã lỗi thành câu thông báo
 │   ├── routes/             # mỗi màn hình một file: nhan_vien, khach_hang, ban_trong, thong_ke

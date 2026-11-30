@@ -1,0 +1,46 @@
+% ============================================================================
+% Mục 2.2 · Trigger 2 (2.2.2) · Người viết: Phạm Phúc Khang
+% Chỉ sửa các file trong thư mục khang/. Ảnh lưu vào khang/hinh/ đúng tên ghi trong \anh{...}.
+% Viết xong chỗ nào thì xóa lệnh \canviet{...} ở chỗ đó.
+% ============================================================================
+% Các ca thử lấy từ sql/99_demo.sql (cuối mỗi ca có ROLLBACK nên chạy lại bao nhiêu lần cũng được).
+% #Loi, #KiemTra là hai thủ tục tạm in ĐẠT / KHÔNG ĐẠT, định nghĩa ở đầu 99_demo.sql (code/demo_tro_giup.sql).
+
+\muc{b. Trigger 2 (thuộc tính dẫn xuất PHIEU\_NHAP.TongTien)}
+
+\nhan{Thuộc tính dẫn xuất:}
+\canviet{PHIEU\_NHAP.TongTien = tổng SoLuongNhap * DonGiaNhap của các dòng CHI\_TIET\_NHAP cùng phiếu. Nêu vì sao
+lưu thành cột (thuộc tính dẫn xuất trong thiết kế BTL1). Đề bài lưu ý: nếu tính thuộc tính A dùng thuộc tính dẫn xuất B
+thì phải tính B trước; ở đây TongTien chỉ dùng SoLuongNhap, DonGiaNhap là thuộc tính lưu trữ nên tính trực tiếp.}
+
+\nhan{Mô tả trigger:}
+\canviet{Các trigger này dùng để làm gì, trong trường hợp (usecase) nào, được kích hoạt (fire) khi nào,
+gồm những thao tác chính nào (gom các phiếu bị ảnh hưởng từ inserted và deleted rồi tính lại TongTien).}
+
+\nhan{Các thao tác DML làm thay đổi giá trị của thuộc tính dẫn xuất:}
+\begin{longtable}{|p{2.3cm}|p{3cm}|p{4.9cm}|p{3.6cm}|}
+\hline
+\textbf{Bảng} & \textbf{Thao tác DML} & \textbf{Có thể vi phạm vì} & \textbf{Trigger, mã lỗi} \\ \hline
+\endhead
+\ma{CHI_TIET_NHAP} & INSERT & Thêm dòng nhập làm tăng tổng tiền phiếu & \ma{trg_CHI_TIET_NHAP_RB11_TinhTongTien} \\ \hline
+\ma{CHI_TIET_NHAP} & UPDATE \ma{SoLuongNhap}, \ma{DonGiaNhap}, \ma{MaPhieuNhap} & Sửa số lượng, đơn giá hoặc chuyển dòng sang phiếu khác làm đổi tổng tiền (cả phiếu cũ và phiếu mới) & \ma{trg_CHI_TIET_NHAP_RB11_TinhTongTien} \\ \hline
+\ma{CHI_TIET_NHAP} & DELETE & Xóa dòng nhập làm giảm tổng tiền phiếu & \ma{trg_CHI_TIET_NHAP_RB11_TinhTongTien} \\ \hline
+\ma{PHIEU_NHAP} & UPDATE \ma{TongTien} & Sửa tay làm tổng tiền lệch với các dòng nhập & \ma{trg_PHIEU_NHAP_RB11_KhoaTongTien}: 50514 \\ \hline
+\end{longtable}
+\canviet{Giải thích bảng trên bằng lời.}
+
+\nhan{Câu lệnh tạo (các) trigger:}
+\code{trigger2}
+
+\nhan{Kết quả các màn hình hiển thị từ DBMS tạo trigger:}
+\anh{khang/hinh/2_2b_tao.png}{Tạo các trigger tính PHIEU\_NHAP.TongTien trong SSMS}
+
+\nhan{Nhóm câu lệnh kiểm tra trigger (đủ INSERT, UPDATE, DELETE):}
+\code{demo_2_2g}
+\code{demo_2_2h}
+
+\nhan{Kết quả các màn hình hiển thị từ DBMS minh họa kiểm tra trigger:}
+% Mẫu yêu cầu ảnh dữ liệu các bảng liên quan TRƯỚC và SAU khi chạy lệnh DML.
+\anh{khang/hinh/2_2b_truoc.png}{\ma{PHIEU_NHAP}, \ma{CHI_TIET_NHAP}, \ma{MAT_HANG} trước khi chạy}
+\anh{khang/hinh/2_2b_ket_qua.png}{Kết quả ca 2.2g (TongTien, tồn kho sau thêm, sửa, xóa) và ca 2.2h}
+\anh{khang/hinh/2_2b_sau.png}{Dữ liệu các bảng sau khi chạy}

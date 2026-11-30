@@ -1,0 +1,76 @@
+% ============================================================================
+% BÁO CÁO BÀI TẬP LỚN SỐ 2 - HỆ CƠ SỞ DỮ LIỆU - Nhóm 5, L10 (BidaHub)
+% Thứ tự mục theo đúng mẫu "BÁO CÁO BTL SỐ 2 MÔN HỆ CSDL".
+% File này chỉ ghép các phần; mỗi người viết trong thư mục mang tên mình (nhan/, phong/, thanh/, dung/, khang/).
+% Biên dịch: XeLaTeX. Hướng dẫn và phân công: README.md trong thư mục này.
+% ============================================================================
+\documentclass[12pt]{article}
+\input{cau_hinh}
+
+\begin{document}
+
+\input{nhan/bia}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------------------- 1
+\section{Tạo bảng và dữ liệu mẫu}
+
+\subsection{Các câu lệnh tạo bảng và ràng buộc (2đ)}
+\input{nhan/1_1_bang}
+\input{phong/1_1_bang}
+\input{thanh/1_1_bang}
+\input{dung/1_1_bang}
+\input{khang/1_1_bang}
+
+\subsection{Thêm dữ liệu (1đ)}
+\input{nhan/1_2_du_lieu}
+\input{phong/1_2_du_lieu}
+\input{thanh/1_2_du_lieu}
+\input{dung/1_2_du_lieu}
+\input{khang/1_2_du_lieu}
+
+% ---------------------------------------------------------------------------- 2
+\section{Hiện thực ứng dụng (7đ)}
+
+\subsection{Thủ tục INSERT / UPDATE / DELETE dữ liệu vào 1 bảng dữ liệu (1đ)}
+\input{phong/2_1_thu_tuc}
+
+\subsection{TRIGGER (1đ)}
+\input{nhan/2_2a_trigger1}
+\input{khang/2_2b_trigger2}
+
+\subsection{THỦ TỤC (1đ)}
+\input{phong/2_3a_thu_tuc1}
+\input{khang/2_3b_thu_tuc2}
+
+\subsection{HÀM (1đ)}
+\input{dung/2_4a_ham1}
+\input{thanh/2_4b_ham2}
+
+% ---------------------------------------------------------------------------- 3
+\section{Ứng dụng kết nối với CSDL (3đ)}
+
+\subsection{Tổng quan công nghệ}
+\input{nhan/3_1_cong_nghe}
+
+\subsection{Các màn hình demo}
+\input{phong/3_2_man_hinh}
+\input{thanh/3_2_man_hinh}
+\input{khang/3_2_man_hinh}
+
+% ---------------------------------------------------------------------------- 4
+\section{Phần thêm (nếu có)}
+\input{phong/4_phan_them}
+\input{thanh/4_phan_them}
+
+% ---------------------------------------------------------------------------- cuối
+\newpage
+\input{nhan/bang_ke}
+\newpage
+\input{nhan/danh_gia}
+\newpage
+\input{dung/phu_luc}
+
+\end{document}

@@ -177,7 +177,16 @@ END TRY
 BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2d gán tài khoản hội viên cho nhân viên', 50104; END CATCH;
 GO
 
--- 2.2e Trigger 1: thao tác hợp lệ đi qua được: thêm nhân viên mới theo thứ tự tài khoản -> nhân viên -> vai trò
+-- 2.2e Trigger 1: xóa hội viên MaKH 5 khi tài khoản hoangyen.hv vẫn còn vai trò Hội viên (mong đợi 50112)
+BEGIN TRY
+    BEGIN TRANSACTION;
+    DELETE FROM dbo.HOI_VIEN WHERE MaKH = 5;
+    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2e lệnh sai không bị chặn';
+END TRY
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2e xóa hội viên khi tài khoản còn vai trò Hội viên', 50112; END CATCH;
+GO
+
+-- 2.2f Trigger 1: thao tác hợp lệ đi qua được: thêm nhân viên mới theo thứ tự tài khoản -> nhân viên -> vai trò
 BEGIN TRY
     BEGIN TRANSACTION;
     DECLARE @MaTK INT, @MaNV INT;
@@ -190,7 +199,7 @@ BEGIN TRY
             '0912345678', N'Thu ngân', '2025-11-01', @MaTK, 1);
     SET @MaNV = SCOPE_IDENTITY();
     INSERT INTO dbo.DUOC_CAP (MaTK, MaVaiTro) SELECT @MaTK, MaVaiTro FROM dbo.VAI_TRO WHERE TenVaiTro = N'Thu ngân';
-    SELECT N'2.2e' AS Ca, nv.MaNV, nv.ChucVu, tk.TenDangNhap, vt.TenVaiTro
+    SELECT N'2.2f' AS Ca, nv.MaNV, nv.ChucVu, tk.TenDangNhap, vt.TenVaiTro
     FROM dbo.NHAN_VIEN AS nv
     JOIN dbo.TAI_KHOAN AS tk ON tk.MaTK = nv.MaTK
     JOIN dbo.DUOC_CAP AS dc  ON dc.MaTK = tk.MaTK
@@ -199,15 +208,15 @@ BEGIN TRY
     DECLARE @CoVaiTro INT = (SELECT COUNT(*) FROM dbo.DUOC_CAP WHERE MaTK = @MaTK);
     ROLLBACK TRANSACTION;
     DECLARE @Dat BIT = CASE WHEN @CoVaiTro = 1 THEN 1 ELSE 0 END;
-    EXEC #KiemTra N'2.2e thêm nhân viên mới kèm tài khoản và vai trò Thu ngân', @Dat, N'trigger không chặn nhầm; ROLLBACK';
+    EXEC #KiemTra N'2.2f thêm nhân viên mới kèm tài khoản và vai trò Thu ngân', @Dat, N'trigger không chặn nhầm; ROLLBACK';
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-    PRINT CONCAT(N'  KHÔNG ĐẠT  2.2e bị chặn nhầm  ->  ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
+    PRINT CONCAT(N'  KHÔNG ĐẠT  2.2f bị chặn nhầm  ->  ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
 END CATCH;
 GO
 
--- 2.2f Trigger 2: thêm rồi sửa dòng nhập hàng, TongTien của phiếu và số lượng tồn tự cập nhật
+-- 2.2g Trigger 2: thêm, sửa rồi xóa một dòng nhập hàng; TongTien của phiếu và số lượng tồn tự cập nhật
 BEGIN TRY
     BEGIN TRANSACTION;
     DECLARE @Phieu INT = (SELECT MIN(MaPhieuNhap) FROM dbo.CHI_TIET_NHAP);
@@ -227,30 +236,34 @@ BEGIN TRY
     DECLARE @Tong2 DECIMAL(18,2) = (SELECT TongTien FROM dbo.PHIEU_NHAP WHERE MaPhieuNhap = @Phieu);
     DECLARE @Ton2 INT = (SELECT SoLuongTon FROM dbo.MAT_HANG WHERE MaMatHang = @Hang);
 
-    SELECT N'2.2f' AS Ca, @Phieu AS MaPhieuNhap, @Hang AS MaMatHang,
-           @Tong0 AS TongTienBanDau, @Tong1 AS SauKhiThem10x15000, @Tong2 AS SauKhiSuaThanh20,
-           @Ton0 AS TonBanDau, @Ton1 AS TonSauKhiThem, @Ton2 AS TonSauKhiSua;
+    DELETE FROM dbo.CHI_TIET_NHAP WHERE MaPhieuNhap = @Phieu AND MaMatHang = @Hang;
+    DECLARE @Tong3 DECIMAL(18,2) = (SELECT TongTien FROM dbo.PHIEU_NHAP WHERE MaPhieuNhap = @Phieu);
+    DECLARE @Ton3 INT = (SELECT SoLuongTon FROM dbo.MAT_HANG WHERE MaMatHang = @Hang);
+
+    SELECT N'2.2g' AS Ca, @Phieu AS MaPhieuNhap, @Hang AS MaMatHang,
+           @Tong0 AS TongTienBanDau, @Tong1 AS SauKhiThem10x15000, @Tong2 AS SauKhiSuaThanh20, @Tong3 AS SauKhiXoa,
+           @Ton0 AS TonBanDau, @Ton1 AS TonSauKhiThem, @Ton2 AS TonSauKhiSua, @Ton3 AS TonSauKhiXoa;
     ROLLBACK TRANSACTION;
-    DECLARE @Dat BIT = CASE WHEN @Tong1 = @Tong0 + 150000 AND @Tong2 = @Tong0 + 300000
-                             AND @Ton1 = @Ton0 + 10 AND @Ton2 = @Ton0 + 20 THEN 1 ELSE 0 END;
-    DECLARE @ChiTiet NVARCHAR(400) = CONCAT(N'TongTien ', @Tong0, N' -> ', @Tong1, N' -> ', @Tong2,
-                                            N'; tồn ', @Ton0, N' -> ', @Ton1, N' -> ', @Ton2);
-    EXEC #KiemTra N'2.2f thêm, sửa dòng nhập: TongTien và tồn kho tự tính lại', @Dat, @ChiTiet;
+    DECLARE @Dat BIT = CASE WHEN @Tong1 = @Tong0 + 150000 AND @Tong2 = @Tong0 + 300000 AND @Tong3 = @Tong0
+                             AND @Ton1 = @Ton0 + 10 AND @Ton2 = @Ton0 + 20 AND @Ton3 = @Ton0 THEN 1 ELSE 0 END;
+    DECLARE @ChiTiet NVARCHAR(400) = CONCAT(N'TongTien ', @Tong0, N' -> ', @Tong1, N' -> ', @Tong2, N' -> ', @Tong3,
+                                            N'; tồn ', @Ton0, N' -> ', @Ton1, N' -> ', @Ton2, N' -> ', @Ton3);
+    EXEC #KiemTra N'2.2g thêm, sửa, xóa dòng nhập: TongTien và tồn kho tự tính lại', @Dat, @ChiTiet;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-    PRINT CONCAT(N'  KHÔNG ĐẠT  2.2f bị chặn nhầm  ->  ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
+    PRINT CONCAT(N'  KHÔNG ĐẠT  2.2g bị chặn nhầm  ->  ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
 END CATCH;
 GO
 
--- 2.2g Trigger 2: sửa tay TongTien của phiếu nhập (mong đợi 50514)
+-- 2.2h Trigger 2: sửa tay TongTien của phiếu nhập (mong đợi 50514)
 BEGIN TRY
     BEGIN TRANSACTION;
     UPDATE dbo.PHIEU_NHAP SET TongTien = TongTien + 1000
     WHERE MaPhieuNhap = (SELECT MIN(MaPhieuNhap) FROM dbo.CHI_TIET_NHAP);
-    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2g lệnh sai không bị chặn';
+    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2h lệnh sai không bị chặn';
 END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2g sửa tay TongTien của phiếu nhập', 50514; END CATCH;
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2h sửa tay TongTien của phiếu nhập', 50514; END CATCH;
 GO
 
 

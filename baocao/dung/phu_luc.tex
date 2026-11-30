@@ -1,0 +1,24 @@
+% ============================================================================
+% Phụ lục: ERD cập nhật và các thay đổi so với BTL1 · Người viết: Nguyễn Tiến Dũng
+% Chỉ sửa các file trong thư mục dung/. Ảnh lưu vào dung/hinh/ đúng tên ghi trong \anh{...}.
+% Viết xong chỗ nào thì xóa lệnh \canviet{...} ở chỗ đó.
+% ============================================================================
+
+% Gợi ý các chỗ cần đối chiếu với thiết kế BTL1 (so báo cáo BTL1 với sql/01_bang.sql):
+%   - cột lưu thuộc tính dẫn xuất: HOA_DON.TongPhaiTra, HOA_DON.DiemCong, PHIEU_NHAP.TongTien, DOAN_SU_DUNG_BAN.TienGio (cột tính toán)
+%   - HOA_DON tách TienGiam thành TienGiamTheoHang + TienGiamKhuyenMai (CK_HoaDon_PhanBoGiam)
+%   - UNIQUE cho các khóa ngoại 1:1 (UQ_NhanVien_MaTK, UQ_HoiVien_MaTK, UQ_PhienChoi_MaDatBan, UQ_HoaDon_MaPhien)
+%   - chỉ mục UQ_DoanSuDungBan_BanDangDung (một bàn tối đa một đoạn đang diễn ra)
+%   - kiểu khóa chính INT IDENTITY, tên cột, ràng buộc CHECK mới thêm
+\section*{PHỤ LỤC: Thiết kế ERD cập nhật mới nhất}
+\addcontentsline{toc}{section}{Phụ lục: Thiết kế ERD cập nhật mới nhất}
+
+\anh{dung/hinh/erd.png}{ERD cập nhật mới nhất (có thể in A3 đính kèm như báo cáo BTL1)}
+
+\nhan{Bảng ghi chú các thay đổi so với BTL1:}
+\begin{longtable}{|p{3.4cm}|p{3.2cm}|p{3.2cm}|p{4cm}|}
+\hline
+\textbf{Nội dung thay đổi} & \textbf{Phiên bản cũ} & \textbf{Phiên bản mới} & \textbf{Lí do} \\ \hline
+\endhead
+\canviet{...} & \canviet{...} & \canviet{...} & \canviet{...} \\ \hline
+\end{longtable}

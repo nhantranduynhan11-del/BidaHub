@@ -1,0 +1,32 @@
+% ============================================================================
+% Mục 3.1 · Người viết: Trần Duy Nhân
+% Chỉ sửa các file trong thư mục nhan/. Ảnh lưu vào nhan/hinh/ đúng tên ghi trong \anh{...}.
+% Viết xong chỗ nào thì xóa lệnh \canviet{...} ở chỗ đó.
+% ============================================================================
+
+\nhan{Công nghệ sử dụng:}
+\begin{itemize}[nosep]
+  \item Hệ quản trị CSDL: Microsoft SQL Server, collation \ma{Vietnamese_CI_AS}.
+  \item Ứng dụng web: Python 3, Flask; giao diện Jinja2 và Bootstrap.
+  \item Kết nối CSDL: pyodbc qua ODBC Driver 18 for SQL Server; cấu hình đọc từ file \ma{.env} (python-dotenv).
+\end{itemize}
+\canviet{Bổ sung lý do chọn công nghệ nếu cần.}
+
+\nhan{Kiến trúc ứng dụng:}
+\canviet{Mô tả các lớp: trình duyệt gửi yêu cầu tới route Flask (app/routes/*.py); route kiểm tra dữ liệu form rồi gọi
+db.goi\_thu\_tuc hoặc db.goi\_ham; các hàm này gọi thủ tục, hàm trong SQL Server; lỗi THROW được db.bat\_loi đổi thành
+câu thông báo (ma\_loi.py) và hiện lên giao diện. Python không tự viết câu SELECT, INSERT, UPDATE, DELETE.}
+\anh[0.9\linewidth]{nhan/hinh/3_1_kien_truc.png}{Kiến trúc ứng dụng}
+
+\nhan{Cách khai báo kết nối tới DBMS:}
+\canviet{Giải thích các biến trong .env và chuỗi kết nối.}
+\codechu{env_example.txt}
+\codepy{py_db_chuoi_ket_noi}
+\codepy{py_db_phien}
+
+\nhan{Gọi thủ tục, hàm và xử lý lỗi từ DBMS:}
+\canviet{Giải thích goi\_thu\_tuc (tham số theo thứ tự, ghi=True thì commit, lỗi thì rollback), goi\_ham (mã âm),
+bat\_loi (lấy câu thông báo của THROW).}
+\codepy{py_db_goi_thu_tuc}
+\codepy{py_db_goi_ham}
+\codepy{py_db_bat_loi}

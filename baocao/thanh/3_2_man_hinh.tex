@@ -1,0 +1,23 @@
+% ============================================================================
+% Mục 3.2 · Màn hình 3 · Người viết: Hoàng Phạm Tiến Thành
+% Chỉ sửa các file trong thư mục thanh/. Ảnh lưu vào thanh/hinh/ đúng tên ghi trong \anh{...}.
+% Viết xong chỗ nào thì xóa lệnh \canviet{...} ở chỗ đó.
+% ============================================================================
+% Lưu ý của mẫu: khóa ngoại hiển thị thông tin có nghĩa (tên, không phải mã 1, 2, 3); bảng dữ liệu cần
+% tìm kiếm, sắp xếp và phân trang; thêm, sửa, xóa phải bắt lỗi từ DBMS trả về chứ không để chương trình dừng.
+
+\muc{Màn hình 3: Kiểm tra bàn trống (yêu cầu 3.3)}
+
+\nhan{Các chức năng có thể thực hiện trên màn hình:}
+\canviet{Chọn loại bàn, giờ bắt đầu, giờ kết thúc; gọi fn\_DemBanTrong để hiện số bàn trống và sp\_ChiTietBanTheoKhungGio để hiện trạng thái từng bàn; báo lỗi khi giờ không hợp lệ.}
+
+\anh{thanh/hinh/3_2_mh3_ket_qua.png}{Kết quả số bàn trống và chi tiết từng bàn}
+\anh{thanh/hinh/3_2_mh3_loi.png}{Thông báo lỗi khi giờ kết thúc trước giờ bắt đầu}
+
+\nhan{Mô tả đoạn code gọi thủ tục, hàm và hiển thị dữ liệu trả về:}
+\canviet{Giải thích luồng: nhận tham số từ form, kiểm tra dữ liệu, gọi thủ tục/hàm, hiển thị kết quả hoặc thông báo lỗi.}
+\codepy{py_ban_trong_lay_ds_loai_ban}
+\codepy{py_ban_trong_kiem_tra}
+
+\nhan{Các đường dẫn (route) và sự kiện được gọi trong màn hình:}
+\canviet{GET /ban-trong/ với các tham số ma\_loai\_ban, gio\_bat\_dau, gio\_ket\_thuc.}

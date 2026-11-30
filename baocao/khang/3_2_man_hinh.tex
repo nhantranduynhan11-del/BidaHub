@@ -1,0 +1,22 @@
+% ============================================================================
+% Mục 3.2 · Màn hình 4 · Người viết: Phạm Phúc Khang
+% Chỉ sửa các file trong thư mục khang/. Ảnh lưu vào khang/hinh/ đúng tên ghi trong \anh{...}.
+% Viết xong chỗ nào thì xóa lệnh \canviet{...} ở chỗ đó.
+% ============================================================================
+% Lưu ý của mẫu: khóa ngoại hiển thị thông tin có nghĩa (tên, không phải mã 1, 2, 3); bảng dữ liệu cần
+% tìm kiếm, sắp xếp và phân trang; thêm, sửa, xóa phải bắt lỗi từ DBMS trả về chứ không để chương trình dừng.
+
+\muc{Màn hình 4: Thống kê doanh thu}
+
+\nhan{Các chức năng có thể thực hiện trên màn hình:}
+\canviet{Nhập từ ngày, đến ngày, doanh thu tối thiểu; gọi sp\_ThongKeDoanhThu; hiện bảng doanh thu theo ngày và tổng cộng; báo lỗi khi ngày hoặc số tiền không hợp lệ.}
+
+\anh{khang/hinh/3_2_mh4_ket_qua.png}{Bảng doanh thu theo ngày}
+\anh{khang/hinh/3_2_mh4_loi.png}{Thông báo lỗi khi nhập sai}
+
+\nhan{Mô tả đoạn code gọi thủ tục, hàm và hiển thị dữ liệu trả về:}
+\canviet{Giải thích luồng: nhận tham số từ form, kiểm tra dữ liệu, gọi thủ tục/hàm, hiển thị kết quả hoặc thông báo lỗi.}
+\codepy{py_thong_ke_doanh_thu}
+
+\nhan{Các đường dẫn (route) và sự kiện được gọi trong màn hình:}
+\canviet{GET /thong-ke/ với các tham số tu\_ngay, den\_ngay, doanh\_thu\_toi\_thieu.}
