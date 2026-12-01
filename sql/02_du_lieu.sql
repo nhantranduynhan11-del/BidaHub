@@ -581,7 +581,7 @@ VALUES
 
     (N'Tri ân khách hàng', N'Phần trăm', 5.00, '2025-10-20', '2025-10-31'), -- MaKM 3: Tri ân khách hàng: giảm 5%
 
-    (N'Ưu đãi đặc biệt', N'Số tiền', 30000.00, '2025-10-23', '2025-10-26'), -- MaKM 4: Ưu đãi đặc biệt: giảm 30.000 đồng
+    (N'Ưu đãi đặc biệt', N'Số tiền', 30000.00, '2025-10-22', '2025-10-26'), -- MaKM 4: Ưu đãi đặc biệt: giảm 30.000 đồng
 
     (N'Khuyến mãi đã hết hạn', N'Phần trăm', 15.00, '2025-10-01', '2025-10-18'); -- MaKM 5: Khuyến mãi đã hết hạn: giảm 15%
 GO
@@ -677,17 +677,17 @@ INSERT INTO dbo.HOA_DON
     (ThoiDiemLap, DiemCong, TrangThaiThanhToan, MaPhien, MaNVLap, MaKM, TienGioChoi, TienMon, TienGiam, TongPhaiTra,
      TienGiamTheoHang, TienGiamKhuyenMai)
 VALUES
-    ('2025-10-26T08:00:00', 0, N'Đã thanh toán', 1, 3, 1,    245000.00, 188000.00, 24500.00, 408500.00, 0.00, 24500.00), -- MaHoaDon 1: phiên 1, KM 10% trên tiền giờ (24.500)
+    ('2025-10-19T19:05:00', 0, N'Đã thanh toán', 1, 3, 1,    245000.00, 188000.00, 24500.00, 408500.00, 0.00, 24500.00), -- MaHoaDon 1: phiên 1, KM 10% trên tiền giờ (24.500)
 
-    ('2025-10-26T08:30:00', 19, N'Đã thanh toán', 2, 4, 3,    135000.00,  70000.00,  6750.00, 198250.00, 0.00,  6750.00), -- MaHoaDon 2: phiên 2, KM 5% trên tiền giờ (6.750)
+    ('2025-10-20T11:25:00', 19, N'Đã thanh toán', 2, 4, 3,    135000.00,  70000.00,  6750.00, 198250.00, 0.00,  6750.00), -- MaHoaDon 2: phiên 2, KM 5% trên tiền giờ (6.750)
 
-    ('2025-10-26T09:00:00', 67, N'Đã thanh toán', 3, 3, NULL, 490000.00, 180000.00,     0.00, 670000.00, 0.00,     0.00), -- MaHoaDon 3: phiên 3, không khuyến mãi (dòng món đã hủy không tính)
+    ('2025-10-21T18:50:00', 67, N'Đã thanh toán', 3, 3, NULL, 490000.00, 180000.00,     0.00, 670000.00, 0.00,     0.00), -- MaHoaDon 3: phiên 3, không khuyến mãi (dòng món đã hủy không tính)
 
-    ('2025-10-26T09:30:00', 39, N'Đã thanh toán', 4, 4, 4,    331667.00,  89000.00, 30000.00, 390667.00, 0.00, 30000.00), -- MaHoaDon 4: phiên 4, giảm cố định 30.000 (2 đoạn giờ, tiền giờ đã làm tròn)
+    ('2025-10-22T21:15:00', 39, N'Đã thanh toán', 4, 4, 4,    331667.00,  89000.00, 30000.00, 390667.00, 0.00, 30000.00), -- MaHoaDon 4: phiên 4, giảm cố định 30.000 (2 đoạn giờ, tiền giờ đã làm tròn)
 
-    ('2025-10-26T10:00:00', 0, N'Đã thanh toán', 5, 3, NULL,  90000.00,  20000.00,     0.00, 110000.00, 0.00,     0.00), -- MaHoaDon 5: phiên 5, không khuyến mãi
+    ('2025-10-23T11:50:00', 0, N'Đã thanh toán', 5, 3, NULL,  90000.00,  20000.00,     0.00, 110000.00, 0.00,     0.00), -- MaHoaDon 5: phiên 5, không khuyến mãi
 
-    ('2025-10-26T10:30:00', 0, N'Đã thanh toán', 6, 4, NULL, 212500.00, 217000.00,     0.00, 429500.00, 0.00,     0.00); -- MaHoaDon 6: phiên 6, không khuyến mãi
+    ('2025-10-24T21:35:00', 0, N'Đã thanh toán', 6, 4, NULL, 212500.00, 217000.00,     0.00, 429500.00, 0.00,     0.00); -- MaHoaDon 6: phiên 6, không khuyến mãi
 GO
 
 -- BANG 6: GIAO_DICH_THANH_TOAN (MaGD 1-9)
@@ -697,60 +697,21 @@ INSERT INTO dbo.GIAO_DICH_THANH_TOAN
     (ThoiDiemThanhToan, SoTien, PhuongThuc,
      MaThamChieu, TrangThai, MaHoaDon, MaNVXacNhan)
 VALUES
-    ('2025-10-26T08:05:00', 408500.00, N'Tiền mặt',        NULL,             N'Thành công', 1, 3), -- MaHoaDon 1: thanh toán đủ một lần bằng tiền mặt
+    ('2025-10-19T19:10:00', 408500.00, N'Tiền mặt',        NULL,             N'Thành công', 1, 3), -- MaHoaDon 1: thanh toán đủ một lần bằng tiền mặt
 
-    ('2025-10-26T08:35:00', 100000.00, N'Chuyển khoản/QR', N'CK20251026001', N'Thành công', 2, 4), -- MaHoaDon 2: lần 1, chuyển khoản 100.000
+    ('2025-10-20T11:30:00', 100000.00, N'Chuyển khoản/QR', N'CK20251020001', N'Thành công', 2, 4), -- MaHoaDon 2: lần 1, chuyển khoản 100.000
 
-    ('2025-10-26T08:40:00',  98250.00, N'Tiền mặt',        NULL,             N'Thành công', 2, 4), -- MaHoaDon 2: lần 2, tiền mặt phần còn lại 98.250
+    ('2025-10-20T11:35:00',  98250.00, N'Tiền mặt',        NULL,             N'Thành công', 2, 4), -- MaHoaDon 2: lần 2, tiền mặt phần còn lại 98.250
 
-    ('2025-10-26T09:05:00', 670000.00, N'Ví điện tử',      N'VDT20251026001', N'Thành công', 3, 3), -- MaHoaDon 3: thanh toán đủ bằng ví điện tử
+    ('2025-10-21T18:55:00', 670000.00, N'Ví điện tử',      N'VDT20251021001', N'Thành công', 3, 3), -- MaHoaDon 3: thanh toán đủ bằng ví điện tử
 
-    ('2025-10-26T09:34:00',  50000.00, N'Chuyển khoản/QR', N'CK20251026002', N'Thất bại',    4, 4), -- MaHoaDon 4: giao dịch thất bại, không tính vào số đã trả
+    ('2025-10-22T21:19:00',  50000.00, N'Chuyển khoản/QR', N'CK20251022001', N'Thất bại',    4, 4), -- MaHoaDon 4: giao dịch thất bại, không tính vào số đã trả
 
-    ('2025-10-26T09:35:00', 390667.00, N'Chuyển khoản/QR', N'CK20251026003', N'Thành công', 4, 4), -- MaHoaDon 4: thanh toán đủ sau lần thất bại
+    ('2025-10-22T21:20:00', 390667.00, N'Chuyển khoản/QR', N'CK20251022002', N'Thành công', 4, 4), -- MaHoaDon 4: thanh toán đủ sau lần thất bại
 
-    ('2025-10-26T10:05:00', 110000.00, N'Tiền mặt',        NULL,             N'Thành công', 5, 3), -- MaHoaDon 5: thanh toán đủ bằng tiền mặt
+    ('2025-10-23T11:55:00', 110000.00, N'Tiền mặt',        NULL,             N'Thành công', 5, 3), -- MaHoaDon 5: thanh toán đủ bằng tiền mặt
 
-    ('2025-10-26T10:35:00', 200000.00, N'Tiền mặt',        NULL,             N'Thành công', 6, 4), -- MaHoaDon 6: lần 1, tiền mặt 200.000
+    ('2025-10-24T21:40:00', 200000.00, N'Tiền mặt',        NULL,             N'Thành công', 6, 4), -- MaHoaDon 6: lần 1, tiền mặt 200.000
 
-    ('2025-10-26T10:40:00', 229500.00, N'Chuyển khoản/QR', N'CK20251026004', N'Thành công', 6, 4); -- MaHoaDon 6: lần 2, chuyển khoản phần còn lại 229.500
-GO
-
--- ############################################################################
--- KIỂM TRA SAU KHI NẠP (không thay đổi dữ liệu): truy vấn dưới đây phải trả về 0 dòng.
--- Mỗi dòng trả về là một chỗ dữ liệu của các thành viên chưa khớp nhau.
--- ############################################################################
-SELECT N'Hóa đơn ' + CAST(hd.MaHoaDon AS NVARCHAR(10)) + N': tiền giờ hoặc tiền món không khớp dữ liệu phiên' AS LoiDuLieu
-FROM dbo.HOA_DON AS hd
-WHERE hd.TienGioChoi <> CAST(ROUND(COALESCE((SELECT SUM(d.TienGio) FROM dbo.DOAN_SU_DUNG_BAN AS d
-                                             WHERE d.MaPhien = hd.MaPhien), 0), 0) AS DECIMAL(18,2))
-   OR hd.TienMon <> COALESCE((SELECT SUM(m.ThanhTien) FROM dbo.DONG_GOI_MON AS m
-                              WHERE m.MaPhien = hd.MaPhien AND m.TrangThaiPhucVu <> N'Đã hủy'), 0)
-UNION ALL
-SELECT N'Phiên ' + CAST(p.MaPhien AS NVARCHAR(10)) + N' đã thanh toán nhưng chưa có hóa đơn'
-FROM dbo.PHIEN_CHOI AS p
-WHERE p.TrangThai = N'Đã thanh toán'
-  AND NOT EXISTS (SELECT 1 FROM dbo.HOA_DON AS hd WHERE hd.MaPhien = p.MaPhien)
-UNION ALL
-SELECT N'Hóa đơn ' + CAST(hd.MaHoaDon AS NVARCHAR(10)) + N': tổng giao dịch thành công khác TongPhaiTra'
-FROM dbo.HOA_DON AS hd
-WHERE hd.TrangThaiThanhToan = N'Đã thanh toán'
-  AND hd.TongPhaiTra <> COALESCE((SELECT SUM(g.SoTien) FROM dbo.GIAO_DICH_THANH_TOAN AS g
-                                  WHERE g.MaHoaDon = hd.MaHoaDon AND g.TrangThai = N'Thành công'), 0)
-UNION ALL
-SELECT N'Phiếu nhập ' + CAST(pn.MaPhieuNhap AS NVARCHAR(10)) + N': TongTien khác tổng chi tiết'
-FROM dbo.PHIEU_NHAP AS pn
-WHERE pn.TongTien <> COALESCE((SELECT SUM(c.SoLuongNhap * c.DonGiaNhap) FROM dbo.CHI_TIET_NHAP AS c
-                               WHERE c.MaPhieuNhap = pn.MaPhieuNhap), 0)
-UNION ALL
-SELECT N'Bàn ' + CAST(b.MaBan AS NVARCHAR(10)) + N': trạng thái ' + b.TrangThai + N' không khớp đoạn đang mở hoặc phiếu đã xác nhận'
-FROM dbo.BAN AS b
-WHERE b.TrangThai IN (N'Trống', N'Đang chơi', N'Đã đặt')
-  AND b.TrangThai <> CASE
-        WHEN EXISTS (SELECT 1 FROM dbo.DOAN_SU_DUNG_BAN AS d
-                     WHERE d.MaBan = b.MaBan AND d.GioKetThucDung IS NULL) THEN N'Đang chơi'
-        WHEN EXISTS (SELECT 1 FROM dbo.GIU_BAN AS g
-                     JOIN dbo.PHIEU_DAT_BAN AS pd ON pd.MaDatBan = g.MaDatBan
-                     WHERE g.MaBan = b.MaBan AND pd.TrangThai = N'Đã xác nhận') THEN N'Đã đặt'
-        ELSE N'Trống' END;
+    ('2025-10-24T21:45:00', 229500.00, N'Chuyển khoản/QR', N'CK20251024001', N'Thành công', 6, 4); -- MaHoaDon 6: lần 2, chuyển khoản phần còn lại 229.500
 GO

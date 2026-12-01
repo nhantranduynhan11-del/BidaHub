@@ -4,7 +4,7 @@ __pycache__/
 *.bak
 *.$*
 ~$*
-# tài liệu, ảnh để ở gốc repo (bản riêng trên máy); trong docs/, baocao/ vẫn commit được
+# tài liệu, ảnh để ở gốc repo (bản riêng trên máy)
 /*.pdf
 /*.docx
 /*.drawio
@@ -18,3 +18,12 @@ __pycache__/
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+
+# PDF báo cáo biên dịch cục bộ (nộp bản biên dịch từ Overleaf)
+baocao/main.pdf
+
+# goi tai len Overleaf/Prism
+/*.zip
+
+# bao cao LaTeX (lam tren Overleaf, khong dua len repo)
+baocao/

@@ -400,7 +400,7 @@ CREATE TABLE dbo.DOAN_SU_DUNG_BAN
 );
 GO
 
--- RB7: tại một thời điểm, một bàn chỉ thuộc tối đa một đoạn sử dụng đang diễn ra (trước đây tạo trong file trigger riêng của Dũng)
+-- RB7: tại một thời điểm, một bàn chỉ thuộc tối đa một đoạn sử dụng đang diễn ra
 CREATE UNIQUE INDEX UQ_DoanSuDungBan_BanDangDung ON dbo.DOAN_SU_DUNG_BAN(MaBan) WHERE GioKetThucDung IS NULL;
 GO
 
@@ -524,7 +524,7 @@ CREATE TABLE dbo.HOA_DON
     CONSTRAINT CK_HoaDon_Tien CHECK (TienGioChoi >= 0 AND TienMon >= 0 AND TienGiam >= 0
         AND TienGiam <= TienGioChoi + TienMon),                                        -- RB13
     CONSTRAINT CK_HoaDon_PhanBoGiam CHECK (TienGiamTheoHang >= 0 AND TienGiamKhuyenMai >= 0
-        AND TienGiam = TienGiamTheoHang + TienGiamKhuyenMai),                          -- RB13 (trước đây thêm trong file trigger riêng của Khang)
+        AND TienGiam = TienGiamTheoHang + TienGiamKhuyenMai),                          -- RB13
     CONSTRAINT CK_HoaDon_TongPhaiTra CHECK (TongPhaiTra = TienGioChoi + TienMon - TienGiam),
     CONSTRAINT CK_HoaDon_LamTronDong CHECK (TienGioChoi = ROUND(TienGioChoi, 0) AND TienMon = ROUND(TienMon, 0)
         AND TienGiam = ROUND(TienGiam, 0))                                              -- RB9

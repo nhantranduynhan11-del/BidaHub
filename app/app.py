@@ -1,29 +1,28 @@
-"""Khung ứng dụng BidaHub (Nhân). Mỗi người thêm blueprint của mình ở mục "Đăng ký blueprint"."""
+"""Ứng dụng web BidaHub: các màn hình khách hàng (3.1, 3.2), bàn trống và doanh thu (3.3)."""
 import os
 
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, url_for
 
 import db
-from routes.nhan_vien import bp as bp_nhan_vien
+from routes.khach_hang import bp as bp_khach_hang
+from routes.ban_trong import bp as bp_ban_trong
+from routes.thong_ke import bp as bp_thong_ke
 
 load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "bidahub-chi-dung-khi-phat-trien")
 
-# ---- Đăng ký blueprint: bỏ dấu # ở dòng của mình khi file route đã có ----
-app.register_blueprint(bp_nhan_vien)
-from routes.khach_hang import bp as bp_khach_hang; app.register_blueprint(bp_khach_hang)  # Phong
-from routes.ban_trong import bp as bp_ban_trong; app.register_blueprint(bp_ban_trong)     # Thành
-from routes.thong_ke import bp as bp_thong_ke; app.register_blueprint(bp_thong_ke)        # Khang
+app.register_blueprint(bp_khach_hang)   # màn hình 3.1, 3.2
+app.register_blueprint(bp_ban_trong)    # màn hình 3.3: fn_DemBanTrong
+app.register_blueprint(bp_thong_ke)     # màn hình 3.3: sp_ThongKeDoanhThu
 
-# ---- Menu: (tên endpoint, nhãn). Endpoint nào chưa đăng ký thì tự ẩn ----
+# Menu: (tên endpoint, nhãn)
 MENU = [
-    ("nhan_vien.danh_sach", "Nhân viên"),
-    ("khach_hang.danh_sach", "Khách hàng"),   # Phong: màn hình 3.1 và 3.2
-    ("ban_trong.kiem_tra", "Bàn trống"),      # Thành: màn hình 3.3
-    ("thong_ke.doanh_thu", "Doanh thu"),      # Khang: tùy chọn
+    ("khach_hang.danh_sach", "Khách hàng"),
+    ("ban_trong.kiem_tra", "Bàn trống"),
+    ("thong_ke.doanh_thu", "Doanh thu"),
 ]
 
 
@@ -36,13 +35,13 @@ def them_menu():
 
 @app.route("/")
 def trang_chu():
-    """Trang chủ kiêm kiểm tra kết nối: gọi một thủ tục thử và báo kết quả."""
+    """Trang chủ kiêm kiểm tra kết nối: gọi thủ tục sp_TraCuuKhachHang và báo số khách hàng."""
     try:
-        so_nhan_vien = len(db.goi_thu_tuc("sp_DanhSachNhanVien"))
+        so_khach = len(db.goi_thu_tuc("sp_TraCuuKhachHang"))
         loi = None
     except db.LoiNghiepVu as e:
-        so_nhan_vien, loi = None, e.thong_bao
-    return render_template("trang_chu.html", so_nhan_vien=so_nhan_vien, loi=loi)
+        so_khach, loi = None, e.thong_bao
+    return render_template("trang_chu.html", so_khach=so_khach, loi=loi)
 
 
 @app.errorhandler(db.LoiNghiepVu)

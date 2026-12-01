@@ -2,7 +2,7 @@
 import re
 
 # 1) Mã âm do hàm trả về. Khóa ngoài là tên hàm vì mỗi hàm tự đặt nghĩa cho mã âm của nó.
-#    Thành thêm fn_DemBanTrong, Dũng thêm fn_DuBaoSoNgayTonKho, đúng theo bảng mã trong docs/chu_ky_thu_tuc.md.
+#    Mã âm của fn_DemBanTrong và fn_DuBaoSoNgayTonKho đúng theo sql/05_ham.sql.
 MA_AM = {
     "fn_DemBanTrong": {
         -1: "Thời gian không hợp lệ: giờ kết thúc phải sau giờ bắt đầu.",

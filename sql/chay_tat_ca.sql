@@ -10,7 +10,7 @@
 --      tới thư mục sql trên máy mình (ví dụ "E:\BidaHub\sql"), rồi F5.
 --
 -- Thứ tự: tạo CSDL -> bảng -> dữ liệu mẫu (nạp trước trigger) -> trigger -> thủ tục -> hàm.
--- Kịch bản 98_kiem_thu.sql (kiểm thử đầy đủ) và 99_demo.sql (trình bày) chạy riêng sau khi dựng xong.
+-- Kịch bản 99_demo.sql (các câu lệnh minh họa trong báo cáo) chạy riêng sau khi dựng xong.
 -- ============================================================================
 :setvar ThuMuc "."
 :on error exit

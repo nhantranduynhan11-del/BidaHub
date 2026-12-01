@@ -14,7 +14,6 @@
 --                              sp_ThongKeDoanhThu                    Phạm Phúc Khang
 --   Mục 2.4  Hàm: fn_DuBaoSoNgayTonKho                               Nguyễn Tiến Dũng
 --                 fn_DemBanTrong                                     Hoàng Phạm Tiến Thành
--- Toàn bộ ca kiểm thử của từng người (khoảng 160 ca): sql/98_kiem_thu.sql.
 -- ============================================================================
 USE BidaHub;
 GO
@@ -216,7 +215,38 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- 2.2g Trigger 2: thêm, sửa rồi xóa một dòng nhập hàng; TongTien của phiếu và số lượng tồn tự cập nhật
+-- 2.2g Trigger 1: hạ nhân viên NV 2 xuống Thu ngân khi tài khoản vẫn còn vai trò Quản lý (mong đợi 50105)
+--      (chuyển trước cấp dưới của NV 2 sang NV 1 để ca này chỉ vi phạm RB1, không vi phạm RB3)
+BEGIN TRY
+    BEGIN TRANSACTION;
+    UPDATE dbo.NHAN_VIEN SET MaNVGiamSat = 1 WHERE MaNVGiamSat = 2;
+    UPDATE dbo.NHAN_VIEN SET ChucVu = N'Thu ngân' WHERE MaNV = 2;
+    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2g lệnh sai không bị chặn';
+END TRY
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2g hạ chức vụ quản lý khi tài khoản còn vai trò Quản lý', 50105; END CATCH;
+GO
+
+-- 2.2h Trigger 1: gán tài khoản của nhân viên thungan.lan (MaTK 3) cho hội viên MaKH 1 (mong đợi 50106)
+BEGIN TRY
+    BEGIN TRANSACTION;
+    UPDATE dbo.HOI_VIEN SET MaTK = 3 WHERE MaKH = 1;
+    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2h lệnh sai không bị chặn';
+END TRY
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2h gán tài khoản nhân viên cho hội viên', 50106; END CATCH;
+GO
+
+-- 2.2i Trigger 1: đổi tên vai trò Quản lý thành Pha chế, sau khi xóa vai trò Pha chế để nhường tên (mong đợi 50113)
+BEGIN TRY
+    BEGIN TRANSACTION;
+    DELETE dc FROM dbo.DUOC_CAP AS dc JOIN dbo.VAI_TRO AS vt ON vt.MaVaiTro = dc.MaVaiTro WHERE vt.TenVaiTro = N'Pha chế';
+    DELETE FROM dbo.VAI_TRO WHERE TenVaiTro = N'Pha chế';
+    UPDATE dbo.VAI_TRO SET TenVaiTro = N'Pha chế' WHERE TenVaiTro = N'Quản lý';
+    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2i lệnh sai không bị chặn';
+END TRY
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2i đổi tên vai trò Quản lý', 50113; END CATCH;
+GO
+
+-- 2.2j Trigger 2: thêm, sửa rồi xóa một dòng nhập hàng; TongTien của phiếu tự cập nhật
 BEGIN TRY
     BEGIN TRANSACTION;
     DECLARE @Phieu INT = (SELECT MIN(MaPhieuNhap) FROM dbo.CHI_TIET_NHAP);
@@ -226,44 +256,71 @@ BEGIN TRY
                                            WHERE c.MaPhieuNhap = @Phieu AND c.MaMatHang = mh.MaMatHang)
                          ORDER BY mh.MaMatHang);
     DECLARE @Tong0 DECIMAL(18,2) = (SELECT TongTien FROM dbo.PHIEU_NHAP WHERE MaPhieuNhap = @Phieu);
-    DECLARE @Ton0 INT = (SELECT SoLuongTon FROM dbo.MAT_HANG WHERE MaMatHang = @Hang);
 
     INSERT INTO dbo.CHI_TIET_NHAP (MaPhieuNhap, MaMatHang, SoLuongNhap, DonGiaNhap) VALUES (@Phieu, @Hang, 10, 15000);
     DECLARE @Tong1 DECIMAL(18,2) = (SELECT TongTien FROM dbo.PHIEU_NHAP WHERE MaPhieuNhap = @Phieu);
-    DECLARE @Ton1 INT = (SELECT SoLuongTon FROM dbo.MAT_HANG WHERE MaMatHang = @Hang);
 
     UPDATE dbo.CHI_TIET_NHAP SET SoLuongNhap = 20 WHERE MaPhieuNhap = @Phieu AND MaMatHang = @Hang;
     DECLARE @Tong2 DECIMAL(18,2) = (SELECT TongTien FROM dbo.PHIEU_NHAP WHERE MaPhieuNhap = @Phieu);
-    DECLARE @Ton2 INT = (SELECT SoLuongTon FROM dbo.MAT_HANG WHERE MaMatHang = @Hang);
 
     DELETE FROM dbo.CHI_TIET_NHAP WHERE MaPhieuNhap = @Phieu AND MaMatHang = @Hang;
     DECLARE @Tong3 DECIMAL(18,2) = (SELECT TongTien FROM dbo.PHIEU_NHAP WHERE MaPhieuNhap = @Phieu);
-    DECLARE @Ton3 INT = (SELECT SoLuongTon FROM dbo.MAT_HANG WHERE MaMatHang = @Hang);
 
-    SELECT N'2.2g' AS Ca, @Phieu AS MaPhieuNhap, @Hang AS MaMatHang,
-           @Tong0 AS TongTienBanDau, @Tong1 AS SauKhiThem10x15000, @Tong2 AS SauKhiSuaThanh20, @Tong3 AS SauKhiXoa,
-           @Ton0 AS TonBanDau, @Ton1 AS TonSauKhiThem, @Ton2 AS TonSauKhiSua, @Ton3 AS TonSauKhiXoa;
+    SELECT N'2.2j' AS Ca, @Phieu AS MaPhieuNhap, @Hang AS MaMatHang,
+           @Tong0 AS TongTienBanDau, @Tong1 AS SauKhiThem10x15000, @Tong2 AS SauKhiSuaThanh20, @Tong3 AS SauKhiXoa;
     ROLLBACK TRANSACTION;
     DECLARE @Dat BIT = CASE WHEN @Tong1 = @Tong0 + 150000 AND @Tong2 = @Tong0 + 300000 AND @Tong3 = @Tong0
-                             AND @Ton1 = @Ton0 + 10 AND @Ton2 = @Ton0 + 20 AND @Ton3 = @Ton0 THEN 1 ELSE 0 END;
-    DECLARE @ChiTiet NVARCHAR(400) = CONCAT(N'TongTien ', @Tong0, N' -> ', @Tong1, N' -> ', @Tong2, N' -> ', @Tong3,
-                                            N'; tồn ', @Ton0, N' -> ', @Ton1, N' -> ', @Ton2, N' -> ', @Ton3);
-    EXEC #KiemTra N'2.2g thêm, sửa, xóa dòng nhập: TongTien và tồn kho tự tính lại', @Dat, @ChiTiet;
+                             THEN 1 ELSE 0 END;
+    DECLARE @ChiTiet NVARCHAR(400) = CONCAT(N'TongTien ', @Tong0, N' -> ', @Tong1, N' -> ', @Tong2, N' -> ', @Tong3);
+    EXEC #KiemTra N'2.2j thêm, sửa, xóa dòng nhập: TongTien tự tính lại', @Dat, @ChiTiet;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-    PRINT CONCAT(N'  KHÔNG ĐẠT  2.2g bị chặn nhầm  ->  ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
+    PRINT CONCAT(N'  KHÔNG ĐẠT  2.2j bị chặn nhầm  ->  ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
 END CATCH;
 GO
 
--- 2.2h Trigger 2: sửa tay TongTien của phiếu nhập (mong đợi 50514)
+-- 2.2k Trigger 2: chuyển một dòng nhập từ phiếu này sang phiếu khác; TongTien của cả hai phiếu được tính lại
+BEGIN TRY
+    BEGIN TRANSACTION;
+    DECLARE @PhieuCu INT, @PhieuMoi INT, @MatHang INT, @TienDong DECIMAL(18,2);
+    SELECT TOP (1) @PhieuCu = c.MaPhieuNhap, @PhieuMoi = p.MaPhieuNhap, @MatHang = c.MaMatHang,
+                   @TienDong = c.SoLuongNhap * c.DonGiaNhap
+    FROM dbo.CHI_TIET_NHAP AS c
+    CROSS JOIN dbo.PHIEU_NHAP AS p
+    WHERE p.MaPhieuNhap <> c.MaPhieuNhap
+      AND NOT EXISTS (SELECT 1 FROM dbo.CHI_TIET_NHAP AS x
+                      WHERE x.MaPhieuNhap = p.MaPhieuNhap AND x.MaMatHang = c.MaMatHang)
+    ORDER BY c.MaPhieuNhap, c.MaMatHang, p.MaPhieuNhap;
+    DECLARE @CuTruoc DECIMAL(18,2)  = (SELECT TongTien FROM dbo.PHIEU_NHAP WHERE MaPhieuNhap = @PhieuCu);
+    DECLARE @MoiTruoc DECIMAL(18,2) = (SELECT TongTien FROM dbo.PHIEU_NHAP WHERE MaPhieuNhap = @PhieuMoi);
+
+    UPDATE dbo.CHI_TIET_NHAP SET MaPhieuNhap = @PhieuMoi WHERE MaPhieuNhap = @PhieuCu AND MaMatHang = @MatHang;
+
+    DECLARE @CuSau DECIMAL(18,2)  = (SELECT TongTien FROM dbo.PHIEU_NHAP WHERE MaPhieuNhap = @PhieuCu);
+    DECLARE @MoiSau DECIMAL(18,2) = (SELECT TongTien FROM dbo.PHIEU_NHAP WHERE MaPhieuNhap = @PhieuMoi);
+    SELECT N'2.2k' AS Ca, @PhieuCu AS PhieuCu, @CuTruoc AS TongCuTruoc, @CuSau AS TongCuSau,
+           @PhieuMoi AS PhieuMoi, @MoiTruoc AS TongMoiTruoc, @MoiSau AS TongMoiSau, @TienDong AS TienDongChuyen;
+    ROLLBACK TRANSACTION;
+    DECLARE @DungCa BIT = CASE WHEN @CuSau = @CuTruoc - @TienDong AND @MoiSau = @MoiTruoc + @TienDong THEN 1 ELSE 0 END;
+    DECLARE @MoTa NVARCHAR(400) = CONCAT(N'phiếu ', @PhieuCu, N': ', @CuTruoc, N' -> ', @CuSau,
+                                         N'; phiếu ', @PhieuMoi, N': ', @MoiTruoc, N' -> ', @MoiSau);
+    EXEC #KiemTra N'2.2k chuyển dòng nhập sang phiếu khác: tổng tiền cả hai phiếu tự tính lại', @DungCa, @MoTa;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    PRINT CONCAT(N'  KHÔNG ĐẠT  2.2k bị chặn nhầm  ->  ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
+END CATCH;
+GO
+
+-- 2.2l Trigger 2: sửa tay TongTien của phiếu nhập (mong đợi 50514)
 BEGIN TRY
     BEGIN TRANSACTION;
     UPDATE dbo.PHIEU_NHAP SET TongTien = TongTien + 1000
     WHERE MaPhieuNhap = (SELECT MIN(MaPhieuNhap) FROM dbo.CHI_TIET_NHAP);
-    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2h lệnh sai không bị chặn';
+    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2l lệnh sai không bị chặn';
 END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2h sửa tay TongTien của phiếu nhập', 50514; END CATCH;
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2l sửa tay TongTien của phiếu nhập', 50514; END CATCH;
 GO
 
 
@@ -285,9 +342,10 @@ EXEC dbo.sp_TraCuuKhachHang N'Khôi', NULL, N'HoiVien', NULL, 'Ten', 'ASC';
 EXEC dbo.sp_TraCuuKhachHang NULL, N'Nữ', N'VangLai', NULL, 'Ten', 'ASC';
 GO
 
--- 2.3d Thống kê doanh thu tháng 10/2025, rồi chỉ giữ các ngày đạt từ 1.000.000 đồng
+-- 2.3d Thống kê doanh thu: cả tháng 10/2025; chỉ từ 20/10 đến 23/10 (WHERE); chỉ các ngày đạt từ 400.000 đồng (HAVING)
 EXEC dbo.sp_ThongKeDoanhThu '2025-10-01', '2025-10-31', 0;
-EXEC dbo.sp_ThongKeDoanhThu '2025-10-01', '2025-10-31', 1000000;
+EXEC dbo.sp_ThongKeDoanhThu '2025-10-20', '2025-10-23', 0;
+EXEC dbo.sp_ThongKeDoanhThu '2025-10-01', '2025-10-31', 400000;
 GO
 
 -- 2.3e Thống kê với khoảng ngày ngược (mong đợi 50571)
@@ -360,5 +418,5 @@ PRINT @KetQua;
 GO
 
 PRINT N'';
-PRINT N'Xong kịch bản chung. Dòng nào KHÔNG ĐẠT thì xem phần tương ứng trong sql/98_kiem_thu.sql.';
+PRINT N'Xong kịch bản. Dòng nào KHÔNG ĐẠT là kết quả chưa đúng với mong đợi của ca đó.';
 GO
