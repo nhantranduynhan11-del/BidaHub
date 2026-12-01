@@ -35,7 +35,7 @@ GO
 
 -- ############################################################################
 -- MỤC 2.1. THỦ TỤC THÊM, SỬA, XÓA KHACH_HANG (Phong, sql/04_thu_tuc.sql)
---   sp_ThemKhachHang, sp_SuaKhachHang, sp_XoaKhachHang kiểm tra dữ liệu vào và báo lỗi 50202-50212.
+--   sp_ThemKhachHang, sp_SuaKhachHang, sp_XoaKhachHang kiểm tra dữ liệu vào và báo lỗi 50001-50011.
 -- ############################################################################
 PRINT N'';
 PRINT N'===== MỤC 2.1. Thủ tục thêm, sửa, xóa KHACH_HANG =====';
@@ -59,22 +59,22 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- 2.1b Thêm sai: họ để trống (mong đợi 50202)
+-- 2.1b Thêm sai: họ để trống (mong đợi 50001)
 BEGIN TRY
     BEGIN TRANSACTION;
     EXEC dbo.sp_ThemKhachHang N'   ', N'Văn', N'Bình';
     ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.1b lệnh sai không bị chặn';
 END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.1b thêm khách hàng có họ để trống', 50202; END CATCH;
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.1b thêm khách hàng có họ để trống', 50001; END CATCH;
 GO
 
--- 2.1c Thêm sai: số điện thoại đã thuộc khách hàng khác (0903123456 của MaKH 1, mong đợi 50208)
+-- 2.1c Thêm sai: số điện thoại đã thuộc khách hàng khác (0903123456 của MaKH 1, mong đợi 50007)
 BEGIN TRY
     BEGIN TRANSACTION;
     EXEC dbo.sp_ThemKhachHang N'Lê', NULL, N'Toàn', NULL, N'Nam', '0903123456';
     ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.1c lệnh sai không bị chặn';
 END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.1c thêm khách hàng trùng số điện thoại', 50208; END CATCH;
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.1c thêm khách hàng trùng số điện thoại', 50007; END CATCH;
 GO
 
 -- 2.1d Sửa hợp lệ: đổi tên MaKH 1 từ "Bình" thành "Bình Minh"
@@ -94,22 +94,22 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- 2.1e Sửa sai: mã khách hàng không tồn tại (mong đợi 50209)
+-- 2.1e Sửa sai: mã khách hàng không tồn tại (mong đợi 50008)
 BEGIN TRY
     BEGIN TRANSACTION;
     EXEC dbo.sp_SuaKhachHang 9999, N'Không', NULL, N'Tồn Tại';
     ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.1e lệnh sai không bị chặn';
 END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.1e sửa khách hàng không tồn tại', 50209; END CATCH;
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.1e sửa khách hàng không tồn tại', 50008; END CATCH;
 GO
 
--- 2.1f Xóa sai: MaKH 1 đã có phiếu đặt bàn (mong đợi 50210)
+-- 2.1f Xóa sai: MaKH 1 đã có phiếu đặt bàn (mong đợi 50009)
 BEGIN TRY
     BEGIN TRANSACTION;
     EXEC dbo.sp_XoaKhachHang 1;
     ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.1f lệnh sai không bị chặn';
 END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.1f xóa khách hàng đã có phiếu đặt bàn', 50210; END CATCH;
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.1f xóa khách hàng đã có phiếu đặt bàn', 50009; END CATCH;
 GO
 
 -- 2.1g Xóa hợp lệ: MaKH 10 chưa phát sinh giao dịch
@@ -176,13 +176,13 @@ END TRY
 BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2d gán tài khoản hội viên cho nhân viên', 50104; END CATCH;
 GO
 
--- 2.2e Trigger 1: xóa hội viên MaKH 5 khi tài khoản hoangyen.hv vẫn còn vai trò Hội viên (mong đợi 50112)
+-- 2.2e Trigger 1: xóa hội viên MaKH 5 khi tài khoản hoangyen.hv vẫn còn vai trò Hội viên (mong đợi 50107)
 BEGIN TRY
     BEGIN TRANSACTION;
     DELETE FROM dbo.HOI_VIEN WHERE MaKH = 5;
     ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2e lệnh sai không bị chặn';
 END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2e xóa hội viên khi tài khoản còn vai trò Hội viên', 50112; END CATCH;
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2e xóa hội viên khi tài khoản còn vai trò Hội viên', 50107; END CATCH;
 GO
 
 -- 2.2f Trigger 1: thao tác hợp lệ đi qua được: thêm nhân viên mới theo thứ tự tài khoản -> nhân viên -> vai trò
@@ -235,7 +235,7 @@ END TRY
 BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2h gán tài khoản nhân viên cho hội viên', 50106; END CATCH;
 GO
 
--- 2.2i Trigger 1: đổi tên vai trò Quản lý thành Pha chế, sau khi xóa vai trò Pha chế để nhường tên (mong đợi 50113)
+-- 2.2i Trigger 1: đổi tên vai trò Quản lý thành Pha chế, sau khi xóa vai trò Pha chế để nhường tên (mong đợi 50108)
 BEGIN TRY
     BEGIN TRANSACTION;
     DELETE dc FROM dbo.DUOC_CAP AS dc JOIN dbo.VAI_TRO AS vt ON vt.MaVaiTro = dc.MaVaiTro WHERE vt.TenVaiTro = N'Pha chế';
@@ -243,7 +243,7 @@ BEGIN TRY
     UPDATE dbo.VAI_TRO SET TenVaiTro = N'Pha chế' WHERE TenVaiTro = N'Quản lý';
     ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2i lệnh sai không bị chặn';
 END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2i đổi tên vai trò Quản lý', 50113; END CATCH;
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2i đổi tên vai trò Quản lý', 50108; END CATCH;
 GO
 
 -- 2.2j Trigger 2: thêm, sửa rồi xóa một dòng nhập hàng; TongTien của phiếu tự cập nhật
@@ -313,14 +313,14 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- 2.2l Trigger 2: sửa tay TongTien của phiếu nhập (mong đợi 50514)
+-- 2.2l Trigger 2: sửa tay TongTien của phiếu nhập (mong đợi 50201)
 BEGIN TRY
     BEGIN TRANSACTION;
     UPDATE dbo.PHIEU_NHAP SET TongTien = TongTien + 1000
     WHERE MaPhieuNhap = (SELECT MIN(MaPhieuNhap) FROM dbo.CHI_TIET_NHAP);
     ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2l lệnh sai không bị chặn';
 END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2l sửa tay TongTien của phiếu nhập', 50514; END CATCH;
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2l sửa tay TongTien của phiếu nhập', 50201; END CATCH;
 GO
 
 
@@ -348,20 +348,20 @@ EXEC dbo.sp_ThongKeDoanhThu '2025-10-20', '2025-10-23', 0;
 EXEC dbo.sp_ThongKeDoanhThu '2025-10-01', '2025-10-31', 400000;
 GO
 
--- 2.3e Thống kê với khoảng ngày ngược (mong đợi 50571)
+-- 2.3e Thống kê với khoảng ngày ngược (mong đợi 50301)
 BEGIN TRY
     EXEC dbo.sp_ThongKeDoanhThu '2025-10-31', '2025-10-01', 0;
     PRINT N'  KHÔNG ĐẠT  2.3e tham số sai không bị chặn';
 END TRY
-BEGIN CATCH EXEC #Loi N'2.3e thống kê với từ ngày sau đến ngày', 50571; END CATCH;
+BEGIN CATCH EXEC #Loi N'2.3e thống kê với từ ngày sau đến ngày', 50301; END CATCH;
 GO
 
--- 2.3f Thống kê với doanh thu tối thiểu âm (mong đợi 50572)
+-- 2.3f Thống kê với doanh thu tối thiểu âm (mong đợi 50302)
 BEGIN TRY
     EXEC dbo.sp_ThongKeDoanhThu '2025-10-01', '2025-10-31', -1;
     PRINT N'  KHÔNG ĐẠT  2.3f tham số sai không bị chặn';
 END TRY
-BEGIN CATCH EXEC #Loi N'2.3f thống kê với doanh thu tối thiểu âm', 50572; END CATCH;
+BEGIN CATCH EXEC #Loi N'2.3f thống kê với doanh thu tối thiểu âm', 50302; END CATCH;
 GO
 
 

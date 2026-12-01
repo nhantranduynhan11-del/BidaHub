@@ -7,8 +7,8 @@
 --   2.3 thủ tục 2    sp_ThongKeDoanhThu                                  Phạm Phúc Khang
 --   Phụ trợ app      sp_DanhSachLoaiBan, sp_ChiTietBanTheoKhungGio       Hoàng Phạm Tiến Thành
 --
--- Chạy sau 03_trigger.sql. Thủ tục báo lỗi bằng THROW với mã trong dải của người viết
--- (Phong 50200-50299, Thành 50300-50399, Khang 50500-50599); ứng dụng hiện nguyên văn câu lỗi.
+-- Chạy sau 03_trigger.sql. Thủ tục báo lỗi bằng THROW với mã theo nhóm: 50001-50011 (mục 2.1),
+-- 50301-50302 (sp_ThongKeDoanhThu), 50401-50402 (màn hình Bàn trống); ứng dụng hiện nguyên văn câu lỗi.
 -- ============================================================================
 USE BidaHub;
 GO
@@ -21,9 +21,9 @@ GO
 -- sp_ThemKhachHang  (mục 2.1, thêm)
 --   Thêm khách hàng mới: kiểm tra dữ liệu, MaKH tự sinh (IDENTITY), lưu số điện thoại vào KHACH_HANG_SDT;
 --   cuối thủ tục SELECT dòng vừa thêm để ứng dụng đọc được MaKH (db.goi_thu_tuc không đọc tham số OUTPUT).
---   Mã lỗi: 50202 họ trống, 50203 tên trống, 50204 giới tính không thuộc Nam/Nữ/Khác,
---           50205 ngày sinh ở tương lai, 50206 quá 120 tuổi, 50207 số điện thoại không phải 10 số bắt đầu bằng 0,
---           50208 số điện thoại đã thuộc khách hàng khác.
+--   Mã lỗi: 50001 họ trống, 50002 tên trống, 50003 giới tính không thuộc Nam/Nữ/Khác,
+--           50004 ngày sinh ở tương lai, 50005 quá 120 tuổi, 50006 số điện thoại không phải 10 số bắt đầu bằng 0,
+--           50007 số điện thoại đã thuộc khách hàng khác.
 -- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_ThemKhachHang
     @Ho             NVARCHAR(30),
@@ -40,12 +40,12 @@ BEGIN
     -- 1. Validate Họ
     SET @Ho = LTRIM(RTRIM(@Ho));
     IF @Ho IS NULL OR LEN(@Ho) = 0
-        THROW 50202, N'Lỗi thêm khách hàng: Họ của khách hàng không được để trống.', 1;
+        THROW 50001, N'Lỗi thêm khách hàng: Họ của khách hàng không được để trống.', 1;
 
     -- 2. Validate Tên
     SET @Ten = LTRIM(RTRIM(@Ten));
     IF @Ten IS NULL OR LEN(@Ten) = 0
-        THROW 50203, N'Lỗi thêm khách hàng: Tên của khách hàng không được để trống.', 1;
+        THROW 50002, N'Lỗi thêm khách hàng: Tên của khách hàng không được để trống.', 1;
 
     -- Chuẩn hóa Tên đệm
     SET @TenDem = LTRIM(RTRIM(@TenDem));
@@ -58,17 +58,17 @@ BEGIN
         IF LEN(@GioiTinh) = 0
             SET @GioiTinh = NULL;
         ELSE IF @GioiTinh NOT IN (N'Nam', N'Nữ', N'Khác')
-            THROW 50204, N'Lỗi thêm khách hàng: Giới tính không hợp lệ. Chỉ chấp nhận ''Nam'', ''Nữ'' hoặc ''Khác''.', 1;
+            THROW 50003, N'Lỗi thêm khách hàng: Giới tính không hợp lệ. Chỉ chấp nhận ''Nam'', ''Nữ'' hoặc ''Khác''.', 1;
     END
 
     -- 4. Validate Ngày sinh và Tuổi
     IF @NgaySinh IS NOT NULL
     BEGIN
         IF @NgaySinh > CAST(GETDATE() AS DATE)
-            THROW 50205, N'Lỗi thêm khách hàng: Ngày sinh không được lớn hơn ngày hiện tại.', 1;
+            THROW 50004, N'Lỗi thêm khách hàng: Ngày sinh không được lớn hơn ngày hiện tại.', 1;
 
         IF DATEDIFF(YEAR, @NgaySinh, GETDATE()) > 120
-            THROW 50206, N'Lỗi thêm khách hàng: Tuổi khách hàng không hợp lệ (vượt quá 120 tuổi).', 1;
+            THROW 50005, N'Lỗi thêm khách hàng: Tuổi khách hàng không hợp lệ (vượt quá 120 tuổi).', 1;
     END
 
     -- 5. Validate Số điện thoại (khớp CK_KhachHangSDT_SoDienThoai: 10 chữ số bắt đầu bằng 0)
@@ -78,10 +78,10 @@ BEGIN
         IF LEN(@SoDienThoai) > 0
         BEGIN
             IF @SoDienThoai NOT LIKE '0[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'
-                THROW 50207, N'Lỗi thêm khách hàng: Số điện thoại không hợp lệ (phải gồm đúng 10 chữ số và bắt đầu bằng số 0).', 1;
+                THROW 50006, N'Lỗi thêm khách hàng: Số điện thoại không hợp lệ (phải gồm đúng 10 chữ số và bắt đầu bằng số 0).', 1;
 
             IF EXISTS (SELECT 1 FROM dbo.KHACH_HANG_SDT WHERE SoDienThoai = @SoDienThoai)
-                THROW 50208, N'Lỗi thêm khách hàng: Số điện thoại này đã được đăng ký bởi khách hàng khác.', 1;
+                THROW 50007, N'Lỗi thêm khách hàng: Số điện thoại này đã được đăng ký bởi khách hàng khác.', 1;
         END
         ELSE
             SET @SoDienThoai = NULL;
@@ -126,7 +126,7 @@ GO
 -- ----------------------------------------------------------------------------
 -- sp_SuaKhachHang  (mục 2.1, sửa)
 --   Cập nhật hồ sơ khách hàng và đồng bộ số điện thoại chính.
---   Mã lỗi: 50209 không có khách hàng mang mã này; 50202-50208 kiểm tra như sp_ThemKhachHang.
+--   Mã lỗi: 50008 không có khách hàng mang mã này; 50001-50007 kiểm tra như sp_ThemKhachHang.
 -- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_SuaKhachHang
     @MaKH           INT,
@@ -141,17 +141,17 @@ BEGIN
     SET NOCOUNT ON;
 
     IF @MaKH IS NULL OR NOT EXISTS (SELECT 1 FROM dbo.KHACH_HANG WHERE MaKH = @MaKH)
-        THROW 50209, N'Lỗi sửa khách hàng: Không tìm thấy khách hàng với mã đã cung cấp.', 1;
+        THROW 50008, N'Lỗi sửa khách hàng: Không tìm thấy khách hàng với mã đã cung cấp.', 1;
 
     -- Validate Họ
     SET @Ho = LTRIM(RTRIM(@Ho));
     IF @Ho IS NULL OR LEN(@Ho) = 0
-        THROW 50202, N'Lỗi sửa khách hàng: Họ của khách hàng không được để trống.', 1;
+        THROW 50001, N'Lỗi sửa khách hàng: Họ của khách hàng không được để trống.', 1;
 
     -- Validate Tên
     SET @Ten = LTRIM(RTRIM(@Ten));
     IF @Ten IS NULL OR LEN(@Ten) = 0
-        THROW 50203, N'Lỗi sửa khách hàng: Tên của khách hàng không được để trống.', 1;
+        THROW 50002, N'Lỗi sửa khách hàng: Tên của khách hàng không được để trống.', 1;
 
     SET @TenDem = LTRIM(RTRIM(@TenDem));
     IF LEN(@TenDem) = 0 SET @TenDem = NULL;
@@ -163,17 +163,17 @@ BEGIN
         IF LEN(@GioiTinh) = 0
             SET @GioiTinh = NULL;
         ELSE IF @GioiTinh NOT IN (N'Nam', N'Nữ', N'Khác')
-            THROW 50204, N'Lỗi sửa khách hàng: Giới tính không hợp lệ. Chỉ chấp nhận ''Nam'', ''Nữ'' hoặc ''Khác''.', 1;
+            THROW 50003, N'Lỗi sửa khách hàng: Giới tính không hợp lệ. Chỉ chấp nhận ''Nam'', ''Nữ'' hoặc ''Khác''.', 1;
     END
 
     -- Validate Ngày sinh và Tuổi
     IF @NgaySinh IS NOT NULL
     BEGIN
         IF @NgaySinh > CAST(GETDATE() AS DATE)
-            THROW 50205, N'Lỗi sửa khách hàng: Ngày sinh không được lớn hơn ngày hiện tại.', 1;
+            THROW 50004, N'Lỗi sửa khách hàng: Ngày sinh không được lớn hơn ngày hiện tại.', 1;
 
         IF DATEDIFF(YEAR, @NgaySinh, GETDATE()) > 120
-            THROW 50206, N'Lỗi sửa khách hàng: Tuổi khách hàng không hợp lệ (vượt quá 120 tuổi).', 1;
+            THROW 50005, N'Lỗi sửa khách hàng: Tuổi khách hàng không hợp lệ (vượt quá 120 tuổi).', 1;
     END
 
     -- Validate Số điện thoại
@@ -183,10 +183,10 @@ BEGIN
         IF LEN(@SoDienThoai) > 0
         BEGIN
             IF @SoDienThoai NOT LIKE '0[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'
-                THROW 50207, N'Lỗi sửa khách hàng: Số điện thoại không hợp lệ (phải gồm đúng 10 chữ số và bắt đầu bằng số 0).', 1;
+                THROW 50006, N'Lỗi sửa khách hàng: Số điện thoại không hợp lệ (phải gồm đúng 10 chữ số và bắt đầu bằng số 0).', 1;
 
             IF EXISTS (SELECT 1 FROM dbo.KHACH_HANG_SDT WHERE SoDienThoai = @SoDienThoai AND MaKH <> @MaKH)
-                THROW 50208, N'Lỗi sửa khách hàng: Số điện thoại này đã được đăng ký bởi khách hàng khác.', 1;
+                THROW 50007, N'Lỗi sửa khách hàng: Số điện thoại này đã được đăng ký bởi khách hàng khác.', 1;
         END
         ELSE
             SET @SoDienThoai = NULL;
@@ -241,8 +241,8 @@ GO
 --   để dọn dữ liệu rác mà không làm mất lịch sử kinh doanh.
 --   Được xóa: khách chỉ mới có thông tin liên lạc (KHACH_HANG_SDT), hoặc hội viên 0 điểm, chưa liên kết
 --             tài khoản, chưa chơi (dòng KHACH_HANG_SDT, HOI_VIEN đi kèm xóa theo).
---   Không được xóa: 50209 không có khách hàng; 50210 đã có phiếu đặt bàn; 50211 đã có phiên chơi;
---                   50212 hội viên còn điểm tích lũy hoặc đã liên kết tài khoản đăng nhập.
+--   Không được xóa: 50008 không có khách hàng; 50009 đã có phiếu đặt bàn; 50010 đã có phiên chơi;
+--                   50011 hội viên còn điểm tích lũy hoặc đã liên kết tài khoản đăng nhập.
 -- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_XoaKhachHang
     @MaKH INT
@@ -252,20 +252,20 @@ BEGIN
 
     -- 1. Kiểm tra tồn tại
     IF @MaKH IS NULL OR NOT EXISTS (SELECT 1 FROM dbo.KHACH_HANG WHERE MaKH = @MaKH)
-        THROW 50209, N'Lỗi xóa khách hàng: Không tìm thấy khách hàng với mã đã cung cấp.', 1;
+        THROW 50008, N'Lỗi xóa khách hàng: Không tìm thấy khách hàng với mã đã cung cấp.', 1;
 
     -- 2. Kiểm tra ràng buộc phiếu đặt bàn (PHIEU_DAT_BAN)
     IF OBJECT_ID('dbo.PHIEU_DAT_BAN', 'U') IS NOT NULL
     BEGIN
         IF EXISTS (SELECT 1 FROM dbo.PHIEU_DAT_BAN WHERE MaKH = @MaKH)
-            THROW 50210, N'Lỗi xóa khách hàng: Không thể xóa khách hàng vì đã có lịch sử phiếu đặt bàn trong hệ thống.', 1;
+            THROW 50009, N'Lỗi xóa khách hàng: Không thể xóa khách hàng vì đã có lịch sử phiếu đặt bàn trong hệ thống.', 1;
     END
 
     -- 3. Kiểm tra ràng buộc phiên chơi (PHIEN_CHOI)
     IF OBJECT_ID('dbo.PHIEN_CHOI', 'U') IS NOT NULL
     BEGIN
         IF EXISTS (SELECT 1 FROM dbo.PHIEN_CHOI WHERE MaKH = @MaKH)
-            THROW 50211, N'Lỗi xóa khách hàng: Không thể xóa khách hàng vì đã có lịch sử phiên chơi trong hệ thống.', 1;
+            THROW 50010, N'Lỗi xóa khách hàng: Không thể xóa khách hàng vì đã có lịch sử phiên chơi trong hệ thống.', 1;
     END
 
     -- 4. Kiểm tra ràng buộc hội viên có điểm tích lũy hoặc có tài khoản
@@ -273,7 +273,7 @@ BEGIN
         SELECT 1 FROM dbo.HOI_VIEN
         WHERE MaKH = @MaKH AND (DiemTichLuy > 0 OR MaTK IS NOT NULL)
     )
-        THROW 50212, N'Lỗi xóa khách hàng: Không thể xóa hội viên đang có điểm tích lũy hoặc tài khoản đăng nhập.', 1;
+        THROW 50011, N'Lỗi xóa khách hàng: Không thể xóa hội viên đang có điểm tích lũy hoặc tài khoản đăng nhập.', 1;
 
     -- 5. Thực hiện xóa an toàn
     BEGIN TRANSACTION;
@@ -393,7 +393,7 @@ GO
 --   Liên kết 3 bảng GIAO_DICH_THANH_TOAN, HOA_DON, PHIEN_CHOI; chỉ tính giao dịch 'Thành công'.
 --   WHERE: ngày thanh toán trong [@TuNgay, @DenNgay]; GROUP BY ngày với COUNT, SUM;
 --   HAVING: tổng doanh thu ngày >= @DoanhThuToiThieu; ORDER BY ngày mới nhất trước.
---   Mã lỗi: 50571 khoảng ngày không hợp lệ, 50572 doanh thu tối thiểu không hợp lệ.
+--   Mã lỗi: 50301 khoảng ngày không hợp lệ, 50302 doanh thu tối thiểu không hợp lệ.
 -- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_ThongKeDoanhThu
     @TuNgay DATE,
@@ -409,7 +409,7 @@ BEGIN
        OR @TuNgay > @DenNgay
        OR @DenNgay = '9999-12-31'
     BEGIN
-        THROW 50571,
+        THROW 50301,
               N'Khoảng thời gian thống kê không hợp lệ.',
               1;
     END;
@@ -418,7 +418,7 @@ BEGIN
     IF @DoanhThuToiThieu IS NULL
        OR @DoanhThuToiThieu < 0
     BEGIN
-        THROW 50572,
+        THROW 50302,
               N'Doanh thu tối thiểu không hợp lệ.',
               1;
     END;
@@ -486,7 +486,7 @@ GO
 -- sp_ChiTietBanTheoKhungGio  (người viết: Hoàng Phạm Tiến Thành)
 --   Trạng thái khả dụng của từng bàn thuộc @MaLoaiBan trong [@GioBatDau, @GioKetThuc), cùng điều kiện với
 --   fn_DemBanTrong; hiển thị bên dưới kết quả đếm của màn hình Bàn trống.
---   Mã lỗi: 50310 thời gian không hợp lệ, 50311 không có loại bàn.
+--   Mã lỗi: 50401 thời gian không hợp lệ, 50402 không có loại bàn.
 -- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_ChiTietBanTheoKhungGio
     @MaLoaiBan  INT,
@@ -497,10 +497,10 @@ BEGIN
     SET NOCOUNT ON;
 
     IF @GioBatDau IS NULL OR @GioKetThuc IS NULL OR @GioKetThuc <= @GioBatDau
-        THROW 50310, N'Thời gian tra cứu không hợp lệ: giờ kết thúc phải sau giờ bắt đầu.', 1;
+        THROW 50401, N'Thời gian tra cứu không hợp lệ: giờ kết thúc phải sau giờ bắt đầu.', 1;
 
     IF @MaLoaiBan IS NULL OR NOT EXISTS (SELECT 1 FROM dbo.LOAI_BAN WHERE MaLoaiBan = @MaLoaiBan)
-        THROW 50311, N'Không tìm thấy loại bàn cần tra cứu.', 1;
+        THROW 50402, N'Không tìm thấy loại bàn cần tra cứu.', 1;
 
     SELECT b.MaBan,
            b.TenBan,

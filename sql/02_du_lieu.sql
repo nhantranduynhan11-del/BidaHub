@@ -628,13 +628,13 @@ WHERE MaNCC = 5 AND NgayNhap = '2025-10-23'; -- Phiếu 5 (NCC 5): MaMatHang 11,
 IF @P1 IS NULL OR @P2 IS NULL OR @P3 IS NULL
    OR @P4 IS NULL OR @P5 IS NULL
 BEGIN
-    THROW 50590, N'Không tìm thấy đủ 5 phiếu nhập của Khang.', 1;
+    THROW 50501, N'Không tìm thấy đủ 5 phiếu nhập của Khang.', 1;
 END;
 
 IF (SELECT COUNT(*) FROM dbo.MAT_HANG
     WHERE MaMatHang BETWEEN 1 AND 11) <> 11
 BEGIN
-    THROW 50591, N'Không tìm thấy đủ mặt hàng có mã từ 1 đến 11.', 1;
+    THROW 50502, N'Không tìm thấy đủ mặt hàng có mã từ 1 đến 11.', 1;
 END;
 
 INSERT INTO dbo.CHI_TIET_NHAP

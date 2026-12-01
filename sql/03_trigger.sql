@@ -14,7 +14,7 @@
 --     người gọi hủy giao tác trong CATCH bằng IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION.
 --   * Ràng buộc kiểm được trên một dòng (CHECK, UNIQUE, NOT NULL) nằm ở 01_bang, không lặp lại ở đây.
 --
--- Mã lỗi: RB1 50101-50106, 50112, 50113 (Nhân); PHIEU_NHAP.TongTien 50514 (Khang).
+-- Mã lỗi: 50101-50108 (trigger 1, RB1); 50201 (trigger 2, PHIEU_NHAP.TongTien).
 -- ============================================================================
 USE BidaHub;
 GO
@@ -93,7 +93,7 @@ GO
 --   RB1: tài khoản không thuộc đồng thời nhân viên và hội viên; vai trò của tài khoản phải hợp với chủ.
 --   Chạy khi: INSERT, UPDATE(MaTK, ChucVu), DELETE trên NHAN_VIEN.
 --   Mã lỗi: 50104 tài khoản đang thuộc hội viên, 50105 hạ chức vụ khi còn vai trò Quản lý,
---           50112 tài khoản mới hoặc tài khoản bị bỏ lại còn vai trò sai loại chủ.
+--           50107 tài khoản mới hoặc tài khoản bị bỏ lại còn vai trò sai loại chủ.
 -- ----------------------------------------------------------------------------
 CREATE OR ALTER TRIGGER dbo.trg_NHAN_VIEN_RB1_TaiKhoan
 ON dbo.NHAN_VIEN
@@ -119,7 +119,7 @@ BEGIN
     IF EXISTS (SELECT 1
                FROM dbo.v_VaiTroSaiChu AS v
                WHERE v.MaTK IN (SELECT MaTK FROM inserted UNION SELECT MaTK FROM deleted))
-        THROW 50112, N'RB1 (NHAN_VIEN.MaTK): Sau thao tác này có tài khoản mang vai trò không hợp với chủ tài khoản; hãy gỡ vai trò trước.', 1;
+        THROW 50107, N'RB1 (NHAN_VIEN.MaTK): Sau thao tác này có tài khoản mang vai trò không hợp với chủ tài khoản; hãy gỡ vai trò trước.', 1;
 END;
 GO
 
@@ -127,7 +127,7 @@ GO
 -- trg_HOI_VIEN_RB1_TaiKhoan
 --   RB1: như trg_NHAN_VIEN_RB1_TaiKhoan, phía hội viên.
 --   Chạy khi: INSERT, UPDATE(MaTK), DELETE trên HOI_VIEN (kể cả xóa dây chuyền từ KHACH_HANG).
---   Mã lỗi: 50106 tài khoản đang thuộc nhân viên, 50112 tài khoản còn vai trò sai loại chủ.
+--   Mã lỗi: 50106 tài khoản đang thuộc nhân viên, 50107 tài khoản còn vai trò sai loại chủ.
 -- ----------------------------------------------------------------------------
 CREATE OR ALTER TRIGGER dbo.trg_HOI_VIEN_RB1_TaiKhoan
 ON dbo.HOI_VIEN
@@ -146,7 +146,7 @@ BEGIN
     IF EXISTS (SELECT 1
                FROM dbo.v_VaiTroSaiChu AS v
                WHERE v.MaTK IN (SELECT MaTK FROM inserted UNION SELECT MaTK FROM deleted))
-        THROW 50112, N'RB1 (HOI_VIEN.MaTK): Sau thao tác này có tài khoản mang vai trò không hợp với chủ tài khoản; hãy gỡ vai trò trước.', 1;
+        THROW 50107, N'RB1 (HOI_VIEN.MaTK): Sau thao tác này có tài khoản mang vai trò không hợp với chủ tài khoản; hãy gỡ vai trò trước.', 1;
 END;
 GO
 
@@ -155,7 +155,7 @@ GO
 --   RB1, RB2: mọi kiểm tra nhận diện vai trò bằng tên, nên đổi tên vai trò làm đổi quyền của mọi tài khoản được cấp.
 --   MaVaiTro là IDENTITY và được khóa ngoại tham chiếu nên không cần kiểm tra.
 --   Chạy khi: UPDATE(TenVaiTro) trên VAI_TRO.
---   Mã lỗi: 50113.
+--   Mã lỗi: 50108.
 -- ----------------------------------------------------------------------------
 CREATE OR ALTER TRIGGER dbo.trg_VAI_TRO_RB1_KhongDoiTen
 ON dbo.VAI_TRO
@@ -169,7 +169,7 @@ BEGIN
                FROM inserted AS i
                JOIN deleted AS d ON d.MaVaiTro = i.MaVaiTro
                WHERE d.TenVaiTro <> i.TenVaiTro)
-        THROW 50113, N'RB1 (VAI_TRO.TenVaiTro): Không được đổi tên vai trò đã có vì tên vai trò quyết định quyền của mọi tài khoản được cấp.', 1;
+        THROW 50108, N'RB1 (VAI_TRO.TenVaiTro): Không được đổi tên vai trò đã có vì tên vai trò quyết định quyền của mọi tài khoản được cấp.', 1;
 END;
 GO
 
@@ -215,7 +215,7 @@ GO
 -- trg_PHIEU_NHAP_RB11_KhoaTongTien
 --   RB11: không sửa tay TongTien; giá trị phải bằng tổng tính lại từ CHI_TIET_NHAP.
 --   Chạy khi: UPDATE(TongTien) trên PHIEU_NHAP.
---   Mã lỗi: 50514.
+--   Mã lỗi: 50201.
 -- ----------------------------------------------------------------------------
 CREATE OR ALTER TRIGGER dbo.trg_PHIEU_NHAP_RB11_KhoaTongTien
 ON dbo.PHIEU_NHAP
@@ -231,6 +231,6 @@ BEGIN
                             FROM dbo.CHI_TIET_NHAP AS ct
                             WHERE ct.MaPhieuNhap = i.MaPhieuNhap) AS t
                WHERE i.TongTien <> t.TongTinhLai)
-        THROW 50514, N'RB11 (PHIEU_NHAP.TongTien): Tổng tiền phiếu nhập phải bằng tổng số lượng nhân đơn giá của các dòng nhập.', 1;
+        THROW 50201, N'RB11 (PHIEU_NHAP.TongTien): Tổng tiền phiếu nhập phải bằng tổng số lượng nhân đơn giá của các dòng nhập.', 1;
 END;
 GO

@@ -56,7 +56,7 @@ BidaHub/
 
 - **Tên:** giữ nguyên tên bảng và cột của BTL1. Thủ tục bắt đầu bằng `sp_`, hàm bằng `fn_`, trigger theo mẫu `trg_<BẢNG>_RB<x>_<NộiDung>`.
 - **Tiếng Việt:** cột chữ dùng `NVARCHAR`, chuỗi luôn có tiền tố `N'...'`, file lưu UTF-8.
-- **Báo lỗi:** thủ tục và trigger dùng `THROW <mã>, N'<câu nói rõ sai ở đâu>', 1`. Dải mã: Nhân 50100–50199, Phong 50200–50299, Thành 50300–50399, Dũng 50400–50499, Khang 50500–50599. Trigger không viết ROLLBACK; người gọi tự ROLLBACK trong CATCH.
+- **Báo lỗi:** thủ tục và trigger dùng `THROW <mã>, N'<câu nói rõ sai ở đâu>', 1`. Mã lỗi: 50001–50011 (thủ tục thêm, sửa, xóa khách hàng), 50101–50108 (trigger 1), 50201 (trigger 2), 50301–50302 (`sp_ThongKeDoanhThu`), 50401–50402 (màn hình Bàn trống), 50501–50502 (nạp dữ liệu). Trigger không viết ROLLBACK; người gọi tự ROLLBACK trong CATCH.
 - **Hàm** không dùng được `THROW` nên trả mã âm; `app/ma_loi.py` đổi mã âm thành câu thông báo.
 - **Ràng buộc:** kiểm được trong `CREATE TABLE` (CHECK, UNIQUE, NOT NULL) thì đặt ở `01_bang.sql`, không dùng trigger.
 - **Ứng dụng:** Python không tự viết `SELECT`, `INSERT`, `UPDATE`, `DELETE`; mọi thao tác dữ liệu đi qua thủ tục hoặc hàm (`db.goi_thu_tuc`, `db.goi_ham`).
