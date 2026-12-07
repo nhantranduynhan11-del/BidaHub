@@ -1,22 +1,7 @@
--- ============================================================================
--- sql/chay_tat_ca.sql: dựng lại toàn bộ CSDL BidaHub trong một lần chạy.
---
--- CHÚ Ý: 00_tao_csdl.sql XÓA CSDL BidaHub đang có rồi tạo lại từ đầu.
---
--- Cách chạy (chọn một):
---   1. Dòng lệnh, đứng trong thư mục sql của repo:
---        sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i chay_tat_ca.sql
---   2. SSMS: mở file, bật Query > SQLCMD Mode, sửa ThuMuc bên dưới thành đường dẫn đầy đủ
---      tới thư mục sql trên máy mình (ví dụ "E:\BidaHub\sql"), rồi F5.
---
--- Thứ tự: tạo CSDL -> bảng -> dữ liệu mẫu (nạp trước trigger) -> trigger -> thủ tục -> hàm.
--- Kịch bản 99_demo.sql (các câu lệnh minh họa trong báo cáo) chạy riêng sau khi dựng xong.
--- ============================================================================
 :setvar ThuMuc "."
 :on error exit
--- Mỗi file được nạp đều kết thúc bằng GO; có thêm GO trước mỗi PRINT để PRINT luôn nằm ở lô riêng.
 
-SET QUOTED_IDENTIFIER ON;   -- cần cho chỉ mục có điều kiện (WHERE) trong 01_bang
+SET QUOTED_IDENTIFIER ON;
 GO
 
 PRINT N'1/6 Tạo CSDL';

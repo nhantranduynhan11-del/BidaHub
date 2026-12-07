@@ -1,30 +1,6 @@
--- ============================================================================
--- sql/04_thu_tuc.sql: toàn bộ thủ tục của BidaHub.
---
---   Mục              Thủ tục                                             Người viết
---   2.1              sp_ThemKhachHang, sp_SuaKhachHang, sp_XoaKhachHang   Đào Huy Phong
---   2.3 thủ tục 1    sp_TraCuuKhachHang                                  Đào Huy Phong
---   2.3 thủ tục 2    sp_ThongKeDoanhThu                                  Phạm Phúc Khang
---   Phụ trợ app      sp_DanhSachLoaiBan, sp_ChiTietBanTheoKhungGio       Hoàng Phạm Tiến Thành
---
--- Chạy sau 03_trigger.sql. Thủ tục báo lỗi bằng THROW với mã theo nhóm: 50001-50011 (mục 2.1),
--- 50301-50302 (sp_ThongKeDoanhThu), 50401-50402 (màn hình Bàn trống); ứng dụng hiện nguyên văn câu lỗi.
--- ============================================================================
 USE BidaHub;
 GO
 
--- ############################################################################
--- MỤC 2.1. THỦ TỤC THÊM, SỬA, XÓA TRÊN BẢNG KHACH_HANG · Người viết: Đào Huy Phong
--- ############################################################################
-
--- ----------------------------------------------------------------------------
--- sp_ThemKhachHang  (mục 2.1, thêm)
---   Thêm khách hàng mới: kiểm tra dữ liệu, MaKH tự sinh (IDENTITY), lưu số điện thoại vào KHACH_HANG_SDT;
---   cuối thủ tục SELECT dòng vừa thêm để ứng dụng đọc được MaKH (db.goi_thu_tuc không đọc tham số OUTPUT).
---   Mã lỗi: 50001 họ trống, 50002 tên trống, 50003 giới tính không thuộc Nam/Nữ/Khác,
---           50004 ngày sinh ở tương lai, 50005 quá 120 tuổi, 50006 số điện thoại không phải 10 số bắt đầu bằng 0,
---           50007 số điện thoại đã thuộc khách hàng khác.
--- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_ThemKhachHang
     @Ho             NVARCHAR(30),
     @TenDem         NVARCHAR(30) = NULL,
@@ -37,21 +13,17 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- 1. Validate Họ
     SET @Ho = LTRIM(RTRIM(@Ho));
     IF @Ho IS NULL OR LEN(@Ho) = 0
         THROW 50001, N'Lỗi thêm khách hàng: Họ của khách hàng không được để trống.', 1;
 
-    -- 2. Validate Tên
     SET @Ten = LTRIM(RTRIM(@Ten));
     IF @Ten IS NULL OR LEN(@Ten) = 0
         THROW 50002, N'Lỗi thêm khách hàng: Tên của khách hàng không được để trống.', 1;
 
-    -- Chuẩn hóa Tên đệm
     SET @TenDem = LTRIM(RTRIM(@TenDem));
     IF LEN(@TenDem) = 0 SET @TenDem = NULL;
 
-    -- 3. Validate Giới tính
     IF @GioiTinh IS NOT NULL
     BEGIN
         SET @GioiTinh = LTRIM(RTRIM(@GioiTinh));
@@ -61,7 +33,6 @@ BEGIN
             THROW 50003, N'Lỗi thêm khách hàng: Giới tính không hợp lệ. Chỉ chấp nhận ''Nam'', ''Nữ'' hoặc ''Khác''.', 1;
     END
 
-    -- 4. Validate Ngày sinh và Tuổi
     IF @NgaySinh IS NOT NULL
     BEGIN
         IF @NgaySinh > CAST(GETDATE() AS DATE)
@@ -71,7 +42,6 @@ BEGIN
             THROW 50005, N'Lỗi thêm khách hàng: Tuổi khách hàng không hợp lệ (vượt quá 120 tuổi).', 1;
     END
 
-    -- 5. Validate Số điện thoại (khớp CK_KhachHangSDT_SoDienThoai: 10 chữ số bắt đầu bằng 0)
     IF @SoDienThoai IS NOT NULL
     BEGIN
         SET @SoDienThoai = LTRIM(RTRIM(@SoDienThoai));
@@ -87,7 +57,6 @@ BEGIN
             SET @SoDienThoai = NULL;
     END
 
-    -- 6. Thực hiện chèn dữ liệu với Transaction
     BEGIN TRANSACTION;
     BEGIN TRY
         INSERT INTO dbo.KHACH_HANG (Ho, TenDem, Ten, NgaySinh, GioiTinh)
@@ -108,7 +77,6 @@ BEGIN
         THROW;
     END CATCH
 
-    -- Trả về bản ghi vừa tạo (có cột MaKH để db.goi_thu_tuc đọc được mã khách mới)
     SELECT
         kh.MaKH,
         kh.Ho,
@@ -123,11 +91,6 @@ BEGIN
 END;
 GO
 
--- ----------------------------------------------------------------------------
--- sp_SuaKhachHang  (mục 2.1, sửa)
---   Cập nhật hồ sơ khách hàng và đồng bộ số điện thoại chính.
---   Mã lỗi: 50008 không có khách hàng mang mã này; 50001-50007 kiểm tra như sp_ThemKhachHang.
--- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_SuaKhachHang
     @MaKH           INT,
     @Ho             NVARCHAR(30),
@@ -143,12 +106,10 @@ BEGIN
     IF @MaKH IS NULL OR NOT EXISTS (SELECT 1 FROM dbo.KHACH_HANG WHERE MaKH = @MaKH)
         THROW 50008, N'Lỗi sửa khách hàng: Không tìm thấy khách hàng với mã đã cung cấp.', 1;
 
-    -- Validate Họ
     SET @Ho = LTRIM(RTRIM(@Ho));
     IF @Ho IS NULL OR LEN(@Ho) = 0
         THROW 50001, N'Lỗi sửa khách hàng: Họ của khách hàng không được để trống.', 1;
 
-    -- Validate Tên
     SET @Ten = LTRIM(RTRIM(@Ten));
     IF @Ten IS NULL OR LEN(@Ten) = 0
         THROW 50002, N'Lỗi sửa khách hàng: Tên của khách hàng không được để trống.', 1;
@@ -156,7 +117,6 @@ BEGIN
     SET @TenDem = LTRIM(RTRIM(@TenDem));
     IF LEN(@TenDem) = 0 SET @TenDem = NULL;
 
-    -- Validate Giới tính
     IF @GioiTinh IS NOT NULL
     BEGIN
         SET @GioiTinh = LTRIM(RTRIM(@GioiTinh));
@@ -166,7 +126,6 @@ BEGIN
             THROW 50003, N'Lỗi sửa khách hàng: Giới tính không hợp lệ. Chỉ chấp nhận ''Nam'', ''Nữ'' hoặc ''Khác''.', 1;
     END
 
-    -- Validate Ngày sinh và Tuổi
     IF @NgaySinh IS NOT NULL
     BEGIN
         IF @NgaySinh > CAST(GETDATE() AS DATE)
@@ -176,7 +135,6 @@ BEGIN
             THROW 50005, N'Lỗi sửa khách hàng: Tuổi khách hàng không hợp lệ (vượt quá 120 tuổi).', 1;
     END
 
-    -- Validate Số điện thoại
     IF @SoDienThoai IS NOT NULL
     BEGIN
         SET @SoDienThoai = LTRIM(RTRIM(@SoDienThoai));
@@ -192,7 +150,6 @@ BEGIN
             SET @SoDienThoai = NULL;
     END
 
-    -- Thực hiện cập nhật
     BEGIN TRANSACTION;
     BEGIN TRY
         UPDATE dbo.KHACH_HANG
@@ -220,7 +177,6 @@ BEGIN
         THROW;
     END CATCH
 
-    -- Trả về dữ liệu sau khi sửa
     SELECT
         kh.MaKH,
         kh.Ho,
@@ -235,47 +191,33 @@ BEGIN
 END;
 GO
 
--- ----------------------------------------------------------------------------
--- sp_XoaKhachHang  (mục 2.1, xóa)
---   Mục đích: xóa hồ sơ khách hàng tạo nhầm, dữ liệu thử hoặc khách vãng lai chưa từng phát sinh hoạt động,
---   để dọn dữ liệu rác mà không làm mất lịch sử kinh doanh.
---   Được xóa: khách chỉ mới có thông tin liên lạc (KHACH_HANG_SDT), hoặc hội viên 0 điểm, chưa liên kết
---             tài khoản, chưa chơi (dòng KHACH_HANG_SDT, HOI_VIEN đi kèm xóa theo).
---   Không được xóa: 50008 không có khách hàng; 50009 đã có phiếu đặt bàn; 50010 đã có phiên chơi;
---                   50011 hội viên còn điểm tích lũy hoặc đã liên kết tài khoản đăng nhập.
--- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_XoaKhachHang
     @MaKH INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- 1. Kiểm tra tồn tại
     IF @MaKH IS NULL OR NOT EXISTS (SELECT 1 FROM dbo.KHACH_HANG WHERE MaKH = @MaKH)
         THROW 50008, N'Lỗi xóa khách hàng: Không tìm thấy khách hàng với mã đã cung cấp.', 1;
 
-    -- 2. Kiểm tra ràng buộc phiếu đặt bàn (PHIEU_DAT_BAN)
     IF OBJECT_ID('dbo.PHIEU_DAT_BAN', 'U') IS NOT NULL
     BEGIN
         IF EXISTS (SELECT 1 FROM dbo.PHIEU_DAT_BAN WHERE MaKH = @MaKH)
             THROW 50009, N'Lỗi xóa khách hàng: Không thể xóa khách hàng vì đã có lịch sử phiếu đặt bàn trong hệ thống.', 1;
     END
 
-    -- 3. Kiểm tra ràng buộc phiên chơi (PHIEN_CHOI)
     IF OBJECT_ID('dbo.PHIEN_CHOI', 'U') IS NOT NULL
     BEGIN
         IF EXISTS (SELECT 1 FROM dbo.PHIEN_CHOI WHERE MaKH = @MaKH)
             THROW 50010, N'Lỗi xóa khách hàng: Không thể xóa khách hàng vì đã có lịch sử phiên chơi trong hệ thống.', 1;
     END
 
-    -- 4. Kiểm tra ràng buộc hội viên có điểm tích lũy hoặc có tài khoản
     IF EXISTS (
         SELECT 1 FROM dbo.HOI_VIEN
         WHERE MaKH = @MaKH AND (DiemTichLuy > 0 OR MaTK IS NOT NULL)
     )
         THROW 50011, N'Lỗi xóa khách hàng: Không thể xóa hội viên đang có điểm tích lũy hoặc tài khoản đăng nhập.', 1;
 
-    -- 5. Thực hiện xóa an toàn
     BEGIN TRANSACTION;
     BEGIN TRY
         DELETE FROM dbo.HOI_VIEN WHERE MaKH = @MaKH;
@@ -293,20 +235,6 @@ BEGIN
 END;
 GO
 
-
--- ############################################################################
--- MỤC 2.3. THỦ TỤC TRUY VẤN
--- Thủ tục 1: sp_TraCuuKhachHang · Người viết: Đào Huy Phong
--- Thủ tục 2: sp_ThongKeDoanhThu · Người viết: Phạm Phúc Khang
--- ############################################################################
-
--- ----------------------------------------------------------------------------
--- sp_TraCuuKhachHang  (mục 2.3, thủ tục 1; người viết: Đào Huy Phong)
---   Tra cứu khách hàng cho màn hình danh sách (liên quan bảng KHACH_HANG của mục 2.1).
---   Liên kết 4 bảng KHACH_HANG, KHACH_HANG_SDT, HOI_VIEN, HANG_THANH_VIEN.
---   WHERE theo tham số: từ khóa (họ tên hoặc số điện thoại), giới tính, loại khách ('HoiVien' | 'VangLai'), hạng.
---   ORDER BY theo cột ('Ten' | 'MaKH' | 'DiemTichLuy' | 'NgaySinh') và chiều ('ASC' | 'DESC') người dùng chọn.
--- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_TraCuuKhachHang
     @TuKhoa         NVARCHAR(100) = NULL,
     @GioiTinh       NVARCHAR(10)  = NULL,
@@ -387,14 +315,6 @@ BEGIN
 END;
 GO
 
--- ----------------------------------------------------------------------------
--- sp_ThongKeDoanhThu  (mục 2.3, thủ tục 2; người viết: Phạm Phúc Khang)
---   Thống kê doanh thu thực thu theo ngày cho màn hình Doanh thu.
---   Liên kết 3 bảng GIAO_DICH_THANH_TOAN, HOA_DON, PHIEN_CHOI; chỉ tính giao dịch 'Thành công'.
---   WHERE: ngày thanh toán trong [@TuNgay, @DenNgay]; GROUP BY ngày với COUNT, SUM;
---   HAVING: tổng doanh thu ngày >= @DoanhThuToiThieu; ORDER BY ngày mới nhất trước.
---   Mã lỗi: 50301 khoảng ngày không hợp lệ, 50302 doanh thu tối thiểu không hợp lệ.
--- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_ThongKeDoanhThu
     @TuNgay DATE,
     @DenNgay DATE,
@@ -403,7 +323,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Kiem tra khoang ngay
     IF @TuNgay IS NULL
        OR @DenNgay IS NULL
        OR @TuNgay > @DenNgay
@@ -414,7 +333,6 @@ BEGIN
               1;
     END;
 
-    -- Kiem tra doanh thu toi thieu
     IF @DoanhThuToiThieu IS NULL
        OR @DoanhThuToiThieu < 0
     BEGIN
@@ -423,7 +341,6 @@ BEGIN
               1;
     END;
 
-    -- Thong ke doanh thu theo ngay
     SELECT
         CAST(gd.ThoiDiemThanhToan AS DATE) AS NgayThanhToan,
 
@@ -456,16 +373,6 @@ BEGIN
 END;
 GO
 
-
--- ############################################################################
--- THỦ TỤC PHỤ TRỢ MÀN HÌNH BÀN TRỐNG (mục 3.3)
--- Ứng dụng không tự viết câu SQL nên mọi dữ liệu hiển thị đều lấy qua thủ tục.
--- ############################################################################
-
--- ----------------------------------------------------------------------------
--- sp_DanhSachLoaiBan  (người viết: Hoàng Phạm Tiến Thành)
---   Danh sách loại bàn kèm tổng số bàn cho ô chọn của màn hình Bàn trống.
--- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_DanhSachLoaiBan
 AS
 BEGIN
@@ -482,12 +389,6 @@ BEGIN
 END;
 GO
 
--- ----------------------------------------------------------------------------
--- sp_ChiTietBanTheoKhungGio  (người viết: Hoàng Phạm Tiến Thành)
---   Trạng thái khả dụng của từng bàn thuộc @MaLoaiBan trong [@GioBatDau, @GioKetThuc), cùng điều kiện với
---   fn_DemBanTrong; hiển thị bên dưới kết quả đếm của màn hình Bàn trống.
---   Mã lỗi: 50401 thời gian không hợp lệ, 50402 không có loại bàn.
--- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_ChiTietBanTheoKhungGio
     @MaLoaiBan  INT,
     @GioBatDau  DATETIME2(0),

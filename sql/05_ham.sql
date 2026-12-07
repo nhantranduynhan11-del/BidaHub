@@ -1,33 +1,6 @@
--- ============================================================================
--- sql/05_ham.sql: toàn bộ hàm của BidaHub.
---
---   Mục            Hàm                                                     Người viết
---   2.4 hàm 1      fn_DuBaoSoNgayTonKho                                    Nguyễn Tiến Dũng
---   2.4 hàm 2      fn_DemBanTrong                                          Hoàng Phạm Tiến Thành
---
--- Hàm không dùng được THROW nên khi tham số sai thì trả mã âm; app/ma_loi.py (MA_AM) đổi mã âm thành câu
--- thông báo.
--- ============================================================================
 USE BidaHub;
 GO
 
--- ############################################################################
--- MỤC 2.4. HÀM
--- Hàm 1: fn_DuBaoSoNgayTonKho · Người viết: Nguyễn Tiến Dũng
--- Hàm 2: fn_DemBanTrong · Người viết: Hoàng Phạm Tiến Thành
--- ############################################################################
-
--- ----------------------------------------------------------------------------
--- fn_DuBaoSoNgayTonKho  (mục 2.4, hàm 1; người viết: Nguyễn Tiến Dũng)
---   Dự báo số ngày còn bán được của một mặt hàng = SoLuongTon / lượng bán trung bình mỗi ngày.
---   Lượng bán lấy từ DONG_GOI_MON (bỏ dòng 'Đã hủy') trong @SoNgayXet ngày kết thúc tại @NgayThamChieu;
---   con trỏ duyệt tổng số lượng bán theo từng ngày, ngày không bán tính là 0 nên chia cho @SoNgayXet.
---   Tham số: @MaMatHang mặt hàng cần dự báo; @SoNgayXet từ 1 đến 365 (gợi ý 7);
---            @NgayThamChieu ngày cuối kỳ xét, NULL thì lấy ngày gọi món mới nhất trong CSDL.
---   Kết quả: số ngày dự báo (làm tròn 1 chữ số thập phân), 0 khi đã hết hàng.
---   Mã âm: -1 mặt hàng NULL hoặc không tồn tại; -2 số ngày xét NULL hoặc ngoài 1-365;
---          -3 mặt hàng đã ngừng bán; -4 không có dòng gọi món nào trong kỳ xét.
--- ----------------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_DuBaoSoNgayTonKho
 (
     @MaMatHang      INT,
@@ -95,14 +68,6 @@ BEGIN
 END;
 GO
 
--- ----------------------------------------------------------------------------
--- fn_DemBanTrong  (mục 2.4, hàm 2; người viết: Hoàng Phạm Tiến Thành)
---   Đếm số bàn còn trống của loại bàn @MaLoaiBan trong khoảng giờ dự kiến [@GioBatDau, @GioKetThuc).
---   Con trỏ duyệt từng bàn thuộc loại bàn (bỏ qua bàn 'Đang bảo trì', 'Ngưng sử dụng'); bàn được tính là trống
---   khi không có đoạn sử dụng bàn chồng giờ (đoạn đang mở coi như kéo dài vô hạn) và không bị phiếu
---   'Đã xác nhận' giữ chồng giờ.
---   Mã âm: -1 thời gian NULL hoặc giờ kết thúc không sau giờ bắt đầu; -2 loại bàn NULL hoặc không tồn tại.
--- ----------------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_DemBanTrong
 (
     @MaLoaiBan  INT,
@@ -112,11 +77,9 @@ CREATE OR ALTER FUNCTION dbo.fn_DemBanTrong
 RETURNS INT
 AS
 BEGIN
-    -- Kiểm tra khoảng thời gian hợp lệ
     IF @GioBatDau IS NULL OR @GioKetThuc IS NULL OR @GioKetThuc <= @GioBatDau
         RETURN -1;
 
-    -- Kiểm tra loại bàn tồn tại
     IF @MaLoaiBan IS NULL OR NOT EXISTS (SELECT 1 FROM dbo.LOAI_BAN WHERE MaLoaiBan = @MaLoaiBan)
         RETURN -2;
 
@@ -124,7 +87,6 @@ BEGIN
     DECLARE @MaBan      INT;
     DECLARE @TrangThai  NVARCHAR(30);
 
-    -- Dùng CURSOR duyệt từng bàn thuộc loại bàn cần tra cứu
     DECLARE cur_BanTheoLoai CURSOR LOCAL FAST_FORWARD FOR
         SELECT MaBan, TrangThai
         FROM dbo.BAN
@@ -136,10 +98,8 @@ BEGIN
 
     WHILE @@FETCH_STATUS = 0
     BEGIN
-        -- Bỏ qua bàn đang bảo trì hoặc ngưng sử dụng
         IF @TrangThai NOT IN (N'Đang bảo trì', N'Ngưng sử dụng')
         BEGIN
-            -- Kiểm tra bàn không bị kẹt bởi đoạn sử dụng bàn và phiếu đặt bàn Đã xác nhận
             IF NOT EXISTS (
                 SELECT 1
                 FROM dbo.DOAN_SU_DUNG_BAN AS d

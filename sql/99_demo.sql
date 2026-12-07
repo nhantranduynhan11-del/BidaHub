@@ -1,42 +1,18 @@
--- ============================================================================
--- sql/99_demo.sql: kịch bản chung cho buổi báo cáo BTL2, đi theo thứ tự mục 2.1 - 2.4.
---
--- Cách dùng:
---   1. Dựng CSDL trước bằng sql/chay_tat_ca.sql.
---   2. Chạy cả file (F5) để xem toàn bộ; khi trình bày, bôi đen từng khối giữa hai dòng GO rồi F5.
---      Tab Messages: mỗi ca một dòng ĐẠT / KHÔNG ĐẠT. Tab Results: dữ liệu trước và sau thao tác.
---   3. Mỗi ca thay đổi dữ liệu nằm trong một giao tác rồi ROLLBACK, nên chạy bao nhiêu lần dữ liệu mẫu cũng không đổi.
---
---   Mục 2.1  Thủ tục thêm, sửa, xóa KHACH_HANG                      Đào Huy Phong
---   Mục 2.2  Trigger 1: RB1 vai trò và chủ tài khoản                 Trần Duy Nhân
---            Trigger 2: thuộc tính dẫn xuất PHIEU_NHAP.TongTien      Phạm Phúc Khang
---   Mục 2.3  Thủ tục truy vấn: sp_TraCuuKhachHang                    Đào Huy Phong
---                              sp_ThongKeDoanhThu                    Phạm Phúc Khang
---   Mục 2.4  Hàm: fn_DuBaoSoNgayTonKho                               Nguyễn Tiến Dũng
---                 fn_DemBanTrong                                     Hoàng Phạm Tiến Thành
--- ============================================================================
 USE BidaHub;
 GO
 SET NOCOUNT ON;
 GO
 
--- In kết quả một ca lỗi (gọi trong CATCH): ĐẠT khi mã lỗi đúng mong đợi
 CREATE OR ALTER PROCEDURE #Loi @Ca NVARCHAR(200), @MaMongDoi INT
 AS
     PRINT CONCAT(CASE WHEN ERROR_NUMBER() = @MaMongDoi THEN N'  ĐẠT        ' ELSE N'  KHÔNG ĐẠT  ' END,
                  @Ca, N'  ->  ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
 GO
--- In kết quả một ca hợp lệ
 CREATE OR ALTER PROCEDURE #KiemTra @Ca NVARCHAR(200), @Dat BIT, @ChiTiet NVARCHAR(400)
 AS
     PRINT CONCAT(CASE WHEN @Dat = 1 THEN N'  ĐẠT        ' ELSE N'  KHÔNG ĐẠT  ' END, @Ca, N'  ->  ', @ChiTiet);
 GO
 
-
--- ############################################################################
--- MỤC 2.1. THỦ TỤC THÊM, SỬA, XÓA KHACH_HANG (Phong, sql/04_thu_tuc.sql)
---   sp_ThemKhachHang, sp_SuaKhachHang, sp_XoaKhachHang kiểm tra dữ liệu vào và báo lỗi 50001-50011.
--- ############################################################################
 PRINT N'';
 PRINT N'===== MỤC 2.1. Thủ tục thêm, sửa, xóa KHACH_HANG =====';
 GO
@@ -127,15 +103,6 @@ BEGIN CATCH
 END CATCH;
 GO
 
-
--- ############################################################################
--- MỤC 2.2. TRIGGER (sql/03_trigger.sql)
--- Trigger 1 (Nhân) - RB1: vai trò Quản lý chỉ cấp cho nhân viên chức vụ Quản lý, vai trò Hội viên chỉ cấp cho
---   hội viên, các vai trò khác chỉ cấp cho nhân viên; một tài khoản không thuộc đồng thời nhân viên và hội viên.
---   trg_DUOC_CAP_RB1_KiemTraVaiTro, trg_NHAN_VIEN_RB1_TaiKhoan, trg_HOI_VIEN_RB1_TaiKhoan, trg_VAI_TRO_RB1_KhongDoiTen.
--- Trigger 2 (Khang) - thuộc tính dẫn xuất PHIEU_NHAP.TongTien = SUM(SoLuongNhap * DonGiaNhap):
---   trg_CHI_TIET_NHAP_RB11_TinhTongTien tự tính lại; trg_PHIEU_NHAP_RB11_KhoaTongTien chặn sửa tay.
--- ############################################################################
 PRINT N'';
 PRINT N'===== MỤC 2.2. Trigger 1 (RB1) và trigger 2 (PHIEU_NHAP.TongTien) =====';
 GO
@@ -176,6 +143,25 @@ END TRY
 BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2d gán tài khoản hội viên cho nhân viên', 50104; END CATCH;
 GO
 
+-- 2.2g Trigger 1: hạ nhân viên NV 2 xuống Thu ngân khi tài khoản vẫn còn vai trò Quản lý (mong đợi 50105)
+BEGIN TRY
+    BEGIN TRANSACTION;
+    UPDATE dbo.NHAN_VIEN SET MaNVGiamSat = 1 WHERE MaNVGiamSat = 2;
+    UPDATE dbo.NHAN_VIEN SET ChucVu = N'Thu ngân' WHERE MaNV = 2;
+    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2g lệnh sai không bị chặn';
+END TRY
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2g hạ chức vụ quản lý khi tài khoản còn vai trò Quản lý', 50105; END CATCH;
+GO
+
+-- 2.2h Trigger 1: gán tài khoản của nhân viên thungan.lan (MaTK 3) cho hội viên MaKH 1 (mong đợi 50106)
+BEGIN TRY
+    BEGIN TRANSACTION;
+    UPDATE dbo.HOI_VIEN SET MaTK = 3 WHERE MaKH = 1;
+    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2h lệnh sai không bị chặn';
+END TRY
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2h gán tài khoản nhân viên cho hội viên', 50106; END CATCH;
+GO
+
 -- 2.2e Trigger 1: xóa hội viên MaKH 5 khi tài khoản hoangyen.hv vẫn còn vai trò Hội viên (mong đợi 50107)
 BEGIN TRY
     BEGIN TRANSACTION;
@@ -183,6 +169,17 @@ BEGIN TRY
     ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2e lệnh sai không bị chặn';
 END TRY
 BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2e xóa hội viên khi tài khoản còn vai trò Hội viên', 50107; END CATCH;
+GO
+
+-- 2.2i Trigger 1: đổi tên vai trò Quản lý thành Pha chế, sau khi xóa vai trò Pha chế để nhường tên (mong đợi 50108)
+BEGIN TRY
+    BEGIN TRANSACTION;
+    DELETE dc FROM dbo.DUOC_CAP AS dc JOIN dbo.VAI_TRO AS vt ON vt.MaVaiTro = dc.MaVaiTro WHERE vt.TenVaiTro = N'Pha chế';
+    DELETE FROM dbo.VAI_TRO WHERE TenVaiTro = N'Pha chế';
+    UPDATE dbo.VAI_TRO SET TenVaiTro = N'Pha chế' WHERE TenVaiTro = N'Quản lý';
+    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2i lệnh sai không bị chặn';
+END TRY
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2i đổi tên vai trò Quản lý', 50108; END CATCH;
 GO
 
 -- 2.2f Trigger 1: thao tác hợp lệ đi qua được: thêm nhân viên mới theo thứ tự tài khoản -> nhân viên -> vai trò
@@ -213,37 +210,6 @@ BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
     PRINT CONCAT(N'  KHÔNG ĐẠT  2.2f bị chặn nhầm  ->  ', ERROR_NUMBER(), N': ', ERROR_MESSAGE());
 END CATCH;
-GO
-
--- 2.2g Trigger 1: hạ nhân viên NV 2 xuống Thu ngân khi tài khoản vẫn còn vai trò Quản lý (mong đợi 50105)
---      (chuyển trước cấp dưới của NV 2 sang NV 1 để ca này chỉ vi phạm RB1, không vi phạm RB3)
-BEGIN TRY
-    BEGIN TRANSACTION;
-    UPDATE dbo.NHAN_VIEN SET MaNVGiamSat = 1 WHERE MaNVGiamSat = 2;
-    UPDATE dbo.NHAN_VIEN SET ChucVu = N'Thu ngân' WHERE MaNV = 2;
-    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2g lệnh sai không bị chặn';
-END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2g hạ chức vụ quản lý khi tài khoản còn vai trò Quản lý', 50105; END CATCH;
-GO
-
--- 2.2h Trigger 1: gán tài khoản của nhân viên thungan.lan (MaTK 3) cho hội viên MaKH 1 (mong đợi 50106)
-BEGIN TRY
-    BEGIN TRANSACTION;
-    UPDATE dbo.HOI_VIEN SET MaTK = 3 WHERE MaKH = 1;
-    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2h lệnh sai không bị chặn';
-END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2h gán tài khoản nhân viên cho hội viên', 50106; END CATCH;
-GO
-
--- 2.2i Trigger 1: đổi tên vai trò Quản lý thành Pha chế, sau khi xóa vai trò Pha chế để nhường tên (mong đợi 50108)
-BEGIN TRY
-    BEGIN TRANSACTION;
-    DELETE dc FROM dbo.DUOC_CAP AS dc JOIN dbo.VAI_TRO AS vt ON vt.MaVaiTro = dc.MaVaiTro WHERE vt.TenVaiTro = N'Pha chế';
-    DELETE FROM dbo.VAI_TRO WHERE TenVaiTro = N'Pha chế';
-    UPDATE dbo.VAI_TRO SET TenVaiTro = N'Pha chế' WHERE TenVaiTro = N'Quản lý';
-    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2i lệnh sai không bị chặn';
-END TRY
-BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2i đổi tên vai trò Quản lý', 50108; END CATCH;
 GO
 
 -- 2.2j Trigger 2: thêm, sửa rồi xóa một dòng nhập hàng; TongTien của phiếu tự cập nhật
@@ -323,13 +289,15 @@ END TRY
 BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2l sửa tay TongTien của phiếu nhập', 50201; END CATCH;
 GO
 
+-- 2.2m Trigger 2: thêm phiếu nhập mới có TongTien khác 0 khi chưa có dòng nhập (mong đợi 50201)
+BEGIN TRY
+    BEGIN TRANSACTION;
+    INSERT INTO dbo.PHIEU_NHAP (NgayNhap, MaNCC, MaNVLap, TongTien) VALUES ('2025-10-26', 1, 7, 999999);
+    ROLLBACK TRANSACTION; PRINT N'  KHÔNG ĐẠT  2.2m lệnh sai không bị chặn';
+END TRY
+BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; EXEC #Loi N'2.2m thêm phiếu nhập mới có TongTien sai', 50201; END CATCH;
+GO
 
--- ############################################################################
--- MỤC 2.3. THỦ TỤC TRUY VẤN
---   sp_TraCuuKhachHang (Phong): liên kết KHACH_HANG, KHACH_HANG_SDT, HOI_VIEN, HANG_THANH_VIEN; có WHERE, ORDER BY.
---   sp_ThongKeDoanhThu (Khang): liên kết GIAO_DICH_THANH_TOAN, HOA_DON, PHIEN_CHOI; có hàm tổng hợp, WHERE,
---                               GROUP BY, HAVING, ORDER BY.
--- ############################################################################
 PRINT N'';
 PRINT N'===== MỤC 2.3. Thủ tục truy vấn =====';
 GO
@@ -364,12 +332,6 @@ END TRY
 BEGIN CATCH EXEC #Loi N'2.3f thống kê với doanh thu tối thiểu âm', 50302; END CATCH;
 GO
 
-
--- ############################################################################
--- MỤC 2.4. HÀM (có IF, vòng lặp, con trỏ, truy vấn dữ liệu, kiểm tra tham số; tham số sai trả mã âm)
---   fn_DuBaoSoNgayTonKho (Dũng): số ngày còn bán được = tồn / lượng bán trung bình mỗi ngày trong kỳ xét.
---   fn_DemBanTrong (Thành): số bàn còn trống của một loại bàn trong khoảng giờ [bắt đầu, kết thúc).
--- ############################################################################
 PRINT N'';
 PRINT N'===== MỤC 2.4. Hàm =====';
 GO
