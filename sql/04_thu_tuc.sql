@@ -278,7 +278,7 @@ BEGIN
             ISNULL(sdt.TatCaSDT, N'Chưa có') AS SoDienThoai,
             sdt.SoDienThoaiChinh,
             CASE WHEN hv.MaKH IS NOT NULL THEN 1 ELSE 0 END AS LaHoiVien,
-            CASE WHEN hv.MaKH IS NOT NULL THEN N'Hội viên' ELSE N'Khách vãng lai' END AS LoaiKhachHang,
+            CASE WHEN hv.MaKH IS NOT NULL THEN N'Hội viên' ELSE N'Khách hàng' END AS LoaiKhachHang,
             hv.NgayDangKy,
             ISNULL(hv.DiemTichLuy, 0) AS DiemTichLuy,
             htv.MaHang,
@@ -296,7 +296,7 @@ BEGIN
             AND (
                 @LoaiKhach IS NULL
                 OR (@LoaiKhach = 'HoiVien' AND hv.MaKH IS NOT NULL)
-                OR (@LoaiKhach = 'VangLai' AND hv.MaKH IS NULL)
+                OR (@LoaiKhach = 'KhachHang' AND hv.MaKH IS NULL)
             )
             AND (@MaHang IS NULL OR htv.MaHang = @MaHang)
     )

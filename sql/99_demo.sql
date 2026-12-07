@@ -306,8 +306,8 @@ GO
 EXEC dbo.sp_TraCuuKhachHang NULL, NULL, NULL, NULL, 'DiemTichLuy', 'DESC';
 -- 2.3b Tìm "Khôi" trong nhóm hội viên
 EXEC dbo.sp_TraCuuKhachHang N'Khôi', NULL, N'HoiVien', NULL, 'Ten', 'ASC';
--- 2.3c Lọc khách vãng lai là nữ, sắp theo tên
-EXEC dbo.sp_TraCuuKhachHang NULL, N'Nữ', N'VangLai', NULL, 'Ten', 'ASC';
+-- 2.3c Lọc khách hàng nữ chưa là hội viên, sắp theo tên
+EXEC dbo.sp_TraCuuKhachHang NULL, N'Nữ', N'KhachHang', NULL, 'Ten', 'ASC';
 GO
 
 -- 2.3d Thống kê doanh thu: cả tháng 10/2025; chỉ từ 20/10 đến 23/10 (WHERE); chỉ các ngày đạt từ 400.000 đồng (HAVING)

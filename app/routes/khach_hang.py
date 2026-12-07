@@ -11,7 +11,7 @@ bp = Blueprint("khach_hang", __name__, url_prefix="/khach-hang")
 GIOI_TINH = ["Nam", "Nữ", "Khác"]
 LOAI_KHACH = [
     ("HoiVien", "Hội viên"),
-    ("VangLai", "Khách vãng lai"),
+    ("KhachHang", "Khách hàng"),
 ]
 HANG_THANH_VIEN = [
     (1, "Đồng"),
