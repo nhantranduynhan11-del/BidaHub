@@ -1,14 +1,6 @@
 USE BidaHub;
 GO
 
-DECLARE @Lenh NVARCHAR(MAX) = N'';
-SELECT @Lenh += N'DROP TRIGGER ' + QUOTENAME(SCHEMA_NAME(o.schema_id)) + N'.' + QUOTENAME(t.name) + N';'
-FROM sys.triggers AS t
-JOIN sys.objects AS o ON o.object_id = t.object_id
-WHERE t.parent_class = 1;
-EXEC sys.sp_executesql @Lenh;
-GO
-
 CREATE OR ALTER VIEW dbo.v_VaiTroSaiChu
 AS
 SELECT dc.MaTK, vt.TenVaiTro
